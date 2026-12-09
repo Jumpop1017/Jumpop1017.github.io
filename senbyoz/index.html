@@ -163,7 +163,9 @@ function render() {
     v.style.zIndex = Math.round(depth * 100);
     v.querySelector('.roll').style.transform = `rotate(${(-rot * 1.5).toFixed(1)}deg)`;
   });
-  $('hud').style.transform = `translate3d(${(tilt.x * 20).toFixed(1)}px, ${(tilt.y * 13).toFixed(1)}px, 40px)`;
+  /* l'anneau de progression flotte juste au-dessus du disque de devant (z 46 contre 40) : sans cet écart,
+     les deux plans se disputent l'affichage pendant le mouvement 3D et l'anneau clignote. Le scale compense la perspective. */
+  $('hud').style.transform = `translate3d(${(tilt.x * 20).toFixed(1)}px, ${(tilt.y * 13).toFixed(1)}px, 46px) scale(${((900 - 46) / (900 - 40)).toFixed(4)})`;
   const now = mod(Math.round(rot / STEP), N);
   if (now !== active) setActive(now);
 }
