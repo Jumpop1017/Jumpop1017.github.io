@@ -157,13 +157,13 @@ function render() {
   vins.forEach((v, i) => {
     const a = (i * STEP - rot) * Math.PI / 180, depth = (Math.cos(a) + 1) / 2;
     const x = Math.sin(a) * RX, sc = 0.58 + 0.42 * depth, blur = (1 - depth) * 5;
-    const px = tilt.x * (6 + 16 * depth), py = tilt.y * (4 + 12 * depth);
+    const px = tilt.x * (8 + 28 * depth), py = tilt.y * (6 + 20 * depth);
     v.style.transform = `translate3d(${(x + px).toFixed(1)}px, ${(-(1 - depth) * d * 0.07 + py).toFixed(1)}px, ${(depth * 40).toFixed(1)}px) scale(${sc.toFixed(3)})`;
     v.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px) brightness(${(0.6 + 0.4 * depth).toFixed(2)})` : 'none';
     v.style.zIndex = Math.round(depth * 100);
     v.querySelector('.roll').style.transform = `rotate(${(-rot * 1.5).toFixed(1)}deg)`;
   });
-  $('hud').style.transform = `translate3d(${(tilt.x * 22).toFixed(1)}px, ${(tilt.y * 16).toFixed(1)}px, 40px)`;
+  $('hud').style.transform = `translate3d(${(tilt.x * 36).toFixed(1)}px, ${(tilt.y * 26).toFixed(1)}px, 40px)`;
   const now = mod(Math.round(rot / STEP), N);
   if (now !== active) setActive(now);
 }
@@ -234,9 +234,9 @@ render();
   const clamp = v => Math.max(-1, Math.min(1, v));
   function frame() {
     tilt.x += (target.x - tilt.x) * 0.12; tilt.y += (target.y - tilt.y) * 0.12;
-    h1.style.transform = `translate3d(${(-tilt.x * 10).toFixed(1)}px, ${(-tilt.y * 7).toFixed(1)}px, 0) rotateY(${(tilt.x * 9).toFixed(2)}deg) rotateX(${(-tilt.y * 7).toFixed(2)}deg)`;
-    h2.style.transform = `translate3d(${(tilt.x * 12).toFixed(1)}px, ${(tilt.y * 6).toFixed(1)}px, 0) rotateY(${(tilt.x * 10).toFixed(2)}deg) rotateX(${(-tilt.y * 8).toFixed(2)}deg)`;
-    plane.style.transform = `rotateY(${(tilt.x * 12).toFixed(2)}deg) rotateX(${(-tilt.y * 9).toFixed(2)}deg)`;
+    h1.style.transform = `translate3d(${(-tilt.x * 18).toFixed(1)}px, ${(-tilt.y * 12).toFixed(1)}px, 0) rotateY(${(tilt.x * 16).toFixed(2)}deg) rotateX(${(-tilt.y * 12).toFixed(2)}deg)`;
+    h2.style.transform = `translate3d(${(tilt.x * 20).toFixed(1)}px, ${(tilt.y * 10).toFixed(1)}px, 0) rotateY(${(tilt.x * 18).toFixed(2)}deg) rotateX(${(-tilt.y * 14).toFixed(2)}deg)`;
+    plane.style.transform = `rotateY(${(tilt.x * 20).toFixed(2)}deg) rotateX(${(-tilt.y * 15).toFixed(2)}deg)`;
     render();
     loop = Math.abs(target.x - tilt.x) + Math.abs(target.y - tilt.y) > 0.002 ? requestAnimationFrame(frame) : 0;
   }
@@ -247,20 +247,23 @@ render();
     const portrait = !screen.orientation || Math.abs(screen.orientation.angle || 0) !== 90;
     const gx = portrait ? e.gamma : e.beta, gy = portrait ? e.beta : -e.gamma;
     if (!base) base = { x: gx, y: gy };
-    base.x += (gx - base.x) * 0.01; base.y += (gy - base.y) * 0.01;   /* le neutre suit doucement la façon dont on tient le téléphone */
-    target.x = clamp((gx - base.x) / 20); target.y = clamp((gy - base.y) / 20); kick();
+    base.x += (gx - base.x) * 0.0015; base.y += (gy - base.y) * 0.0015;   /* le neutre suit très lentement la façon dont on tient le téléphone */
+    target.x = clamp((gx - base.x) / 14); target.y = clamp((gy - base.y) / 14); kick();
   }
+  let asked = false;
   function startSensor() {
+    if (sensor || asked) return;
     try {
       const D = window.DeviceOrientationEvent;
-      if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onTilt); }).catch(() => {});
-      else if (D) addEventListener('deviceorientation', onTilt);
+      if (D && typeof D.requestPermission === 'function') { asked = true; D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onTilt); }).catch(() => { asked = false; }); }
+      else { asked = true; addEventListener('deviceorientation', onTilt); }
     } catch (_) {}
   }
   if (!reduce) {
-    startSensor();
-    /* iPhone : l'accès au capteur doit être demandé au premier toucher */
-    addEventListener('pointerdown', startSensor, { once: true });
+    if (!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) startSensor();
+    /* iPhone : Apple n'autorise la demande d'accès au capteur que dans un vrai toucher (click / touchend) */
+    addEventListener('click', startSensor, true);
+    addEventListener('touchend', startSensor, true);
     addEventListener('pointermove', e => {
       if (sensor || e.pointerType !== 'mouse') return;
       target.x = clamp((e.clientX / innerWidth - 0.5) * 2); target.y = clamp((e.clientY / innerHeight - 0.5) * 2); kick();
