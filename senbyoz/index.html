@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <title>Senbyoz — extrait</title>
-<meta name="claude:search" content="Page promotionnelle du projet musical Senbyoz, sur une seule page, avec son logo en haut. Trois vinyles en carrousel circulaire, un par morceau : on swipe pour amener un disque devant, les autres restent en retrait et floutés, et un toucher joue un extrait de 15 secondes avec une progression en arc. Effet parallaxe 3D sur les vinyles et le logo selon l'inclinaison du téléphone. Fond noir texturé, style affiche de sortie d'album.">
+<meta name="claude:search" content="Page promotionnelle du projet musical Senbyoz, sur une seule page, avec son logo en haut. Trois vinyles en carrousel circulaire, un par morceau : on swipe pour amener un disque devant, les autres restent en retrait et floutés, et un toucher joue un extrait de 15 secondes avec une progression en arc. Pendant l'écoute, le logo, les vinyles et le titre bougent en 3D au rythme des coups de basse. Fond noir texturé, style affiche de sortie d'album.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -226,51 +226,49 @@ $('dots').addEventListener('click', e => { const b = e.target.closest('button');
 new ResizeObserver(render).observe(car);
 render();
 
-/* ---------- Parallaxe 3D : accéléromètre (téléphone) ou souris (ordinateur) ---------- */
-{
+/* ---------- Parallaxe 3D calé sur la basse (uniquement pendant la lecture) ----------
+   Un analyseur écoute les basses fréquences de l'extrait ; chaque coup de basse
+   donne une impulsion au logo, aux vinyles et au titre, qui reviennent ensuite en place. */
+let analyser = null;
+const fx = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const target = { x: 0, y: 0 }, h1 = document.querySelector('h1'), h2 = $('now'), plane = $('plane');
-  let base = null, loop = 0, sensor = false;
-  const clamp = v => Math.max(-1, Math.min(1, v));
-  function frame() {
-    tilt.x += (target.x - tilt.x) * 0.12; tilt.y += (target.y - tilt.y) * 0.12;
-    h1.style.transform = `translate3d(${(-tilt.x * 18).toFixed(1)}px, ${(-tilt.y * 12).toFixed(1)}px, 0) rotateY(${(tilt.x * 16).toFixed(2)}deg) rotateX(${(-tilt.y * 12).toFixed(2)}deg)`;
-    h2.style.transform = `translate3d(${(tilt.x * 20).toFixed(1)}px, ${(tilt.y * 10).toFixed(1)}px, 0) rotateY(${(tilt.x * 18).toFixed(2)}deg) rotateX(${(-tilt.y * 14).toFixed(2)}deg)`;
-    plane.style.transform = `rotateY(${(tilt.x * 20).toFixed(2)}deg) rotateX(${(-tilt.y * 15).toFixed(2)}deg)`;
+  const h1 = document.querySelector('h1'), h2 = $('now'), plane = $('plane');
+  const target = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+  let on = false, loop = 0, avg = 0, lastHit = 0, pump = 0, side = 1, bins = null;
+  function apply() {
+    const p = 1 + pump * 0.05;
+    h1.style.transform = `translate3d(${(-tilt.x * 16).toFixed(1)}px, ${(-tilt.y * 10).toFixed(1)}px, 0) rotateY(${(tilt.x * 14).toFixed(2)}deg) rotateX(${(-tilt.y * 10).toFixed(2)}deg) scale(${(1 + pump * 0.035).toFixed(3)})`;
+    h2.style.transform = `translate3d(${(tilt.x * 16).toFixed(1)}px, ${(tilt.y * 8).toFixed(1)}px, 0) rotateY(${(tilt.x * 14).toFixed(2)}deg) rotateX(${(-tilt.y * 10).toFixed(2)}deg)`;
+    plane.style.transform = `rotateY(${(tilt.x * 16).toFixed(2)}deg) rotateX(${(-tilt.y * 12).toFixed(2)}deg) scale(${p.toFixed(3)})`;
     render();
-    loop = Math.abs(target.x - tilt.x) + Math.abs(target.y - tilt.y) > 0.002 ? requestAnimationFrame(frame) : 0;
   }
-  const kick = () => { if (!loop) loop = requestAnimationFrame(frame); };
-  function onTilt(e) {
-    if (e.beta == null || e.gamma == null) return;
-    sensor = true;
-    const portrait = !screen.orientation || Math.abs(screen.orientation.angle || 0) !== 90;
-    const gx = portrait ? e.gamma : e.beta, gy = portrait ? e.beta : -e.gamma;
-    if (!base) base = { x: gx, y: gy };
-    base.x += (gx - base.x) * 0.0015; base.y += (gy - base.y) * 0.0015;   /* le neutre suit très lentement la façon dont on tient le téléphone */
-    target.x = clamp((gx - base.x) / 14); target.y = clamp((gy - base.y) / 14); kick();
+  function frame(now) {
+    if (on && analyser) {
+      if (!bins) bins = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(bins);
+      const hz = ctx.sampleRate / analyser.fftSize, hi = Math.max(2, Math.round(140 / hz));
+      let sum = 0; for (let k = 1; k <= hi; k++) sum += bins[k]; const bass = sum / hi / 255;
+      avg = avg ? avg * 0.94 + bass * 0.06 : bass;
+      if (bass > 0.35 && bass > avg * 1.12 && now - lastHit > 140) {
+        lastHit = now;
+        const k = Math.min(1, (bass - avg * 0.9) * 3.2);
+        side = -side;                                   /* alterne gauche / droite à chaque coup */
+        target.x = side * (0.35 + 0.65 * k); target.y = (Math.random() * 2 - 1) * 0.6 * k - 0.25 * k;
+        pump = Math.max(pump, k);
+      }
+    }
+    /* ressort : le mouvement suit l'impulsion puis revient au centre */
+    for (const ax of ['x', 'y']) { vel[ax] = vel[ax] * 0.72 + (target[ax] - tilt[ax]) * 0.22; tilt[ax] += vel[ax]; target[ax] *= 0.86; }
+    pump *= 0.86;
+    apply();
+    const still = !on && Math.abs(tilt.x) + Math.abs(tilt.y) + Math.abs(vel.x) + Math.abs(vel.y) + pump < 0.002;
+    if (still) { tilt.x = tilt.y = vel.x = vel.y = pump = 0; apply(); loop = 0; } else loop = requestAnimationFrame(frame);
   }
-  let asked = false;
-  function startSensor() {
-    if (sensor || asked) return;
-    try {
-      const D = window.DeviceOrientationEvent;
-      if (D && typeof D.requestPermission === 'function') { asked = true; D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onTilt); }).catch(() => { asked = false; }); }
-      else { asked = true; addEventListener('deviceorientation', onTilt); }
-    } catch (_) {}
-  }
-  if (!reduce) {
-    if (!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) startSensor();
-    /* iPhone : Apple n'autorise la demande d'accès au capteur que dans un vrai toucher (click / touchend) */
-    addEventListener('click', startSensor, true);
-    addEventListener('touchend', startSensor, true);
-    addEventListener('pointermove', e => {
-      if (sensor || e.pointerType !== 'mouse') return;
-      target.x = clamp((e.clientX / innerWidth - 0.5) * 2); target.y = clamp((e.clientY / innerHeight - 0.5) * 2); kick();
-    });
-    document.addEventListener('mouseleave', () => { if (!sensor) { target.x = target.y = 0; kick(); } });
-  }
-}
+  return {
+    start() { if (reduce) return; on = true; avg = 0; if (!loop) loop = requestAnimationFrame(frame); },
+    stop() { on = false; target.x = target.y = 0; if (!loop && !reduce) loop = requestAnimationFrame(frame); }
+  };
+})();
 
 /* Pioche par morceau : les 3 extraits passent avant qu'un revienne, jamais le même deux fois de suite */
 const bags = CONFIG.morceaux.map(() => []), lastSrc = [];
@@ -294,6 +292,8 @@ async function playFile(m) {
   const buf = buffers[m.src], D = CONFIG.duree;
   const src = ctx.createBufferSource(), g = ctx.createGain();
   src.buffer = buf; src.connect(g).connect(ctx.destination);
+  if (!analyser) { analyser = ctx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.35; }
+  g.connect(analyser);
   const t = ctx.currentTime + 0.03, off = Math.min(m.start || 0, Math.max(0, buf.duration - D));
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.8);
   g.gain.setValueAtTime(1, t + D - 1.5); g.gain.linearRampToValueAtTime(0, t + D);
@@ -311,6 +311,7 @@ function tick() {
 
 function finish(natural) {
   session++;
+  if (typeof fx !== 'undefined') fx.stop();
   cancelAnimationFrame(raf);
   if (stopFn && !natural) stopFn();
   stopFn = null; playing = false;
@@ -337,7 +338,7 @@ async function toggle() {
   try {
     const stop = await playFile({ src: pick(i), start: 0 });
     if (my !== session || !playing || active !== i) { stop(); return; }
-    stopFn = stop; t0 = performance.now(); tick();
+    stopFn = stop; t0 = performance.now(); tick(); fx.start();
   } catch (e) {
     finish(false);
     $('now').textContent = 'Lecture impossible';
