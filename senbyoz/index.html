@@ -146,7 +146,7 @@ $('links').innerHTML = CONFIG.liens.map(l => `<a href="${esc(l.url)}" target="_b
 $('dots').innerHTML = CONFIG.morceaux.map((m, i) => `<button aria-label="${esc(m.titre)}"><span></span></button>`).join('');
 
 const PLAY = '<path fill="currentColor" d="M8 5.5v13l11-6.5z"/>';
-const STOP = '<rect fill="currentColor" x="7" y="7" width="10" height="10" rx="1.5"/>';
+const PAUSE = '<rect fill="currentColor" x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect fill="currentColor" x="13.5" y="5.5" width="4" height="13" rx="1.2"/>';
 $('icon').innerHTML = PLAY;
 
 const R = 44, C = 2 * Math.PI * R, prog = $('prog'), knob = $('knob');
@@ -154,6 +154,7 @@ const setKnob = f => { const a = f * 2 * Math.PI; knob.setAttribute('cx', 50 + R
 prog.style.strokeDasharray = C; prog.style.strokeDashoffset = C;
 
 let ctx = null, playing = false, t0 = 0, raf = 0, stopFn = null;
+let cur = null, paused = false, session = 0;
 
 /* ---------- Carrousel circulaire ---------- */
 const N = CONFIG.morceaux.length, STEP = 360 / N, car = $('car');
@@ -200,29 +201,38 @@ function render() {
   if (now !== active) setActive(now);
 }
 function setActive(i) {
-  if (playing) finish(false);
+  if (playing || paused) finish(false);
   active = i;
   /* l'anneau de progression et le bouton font partie du vinyle de devant : ils bougent avec lui
      et ne peuvent plus passer derrière pendant les mouvements 3D (problème vu sur iPhone) */
   vins[i].appendChild($('hud'));
-  vins.forEach((v, k) => { const b = v.querySelector('.disc'); b.tabIndex = k === i ? 0 : -1; b.setAttribute('aria-label', k === i ? `Écouter un extrait de ${CONFIG.morceaux[k].titre}` : CONFIG.morceaux[k].titre); });
+  vins.forEach((v, k) => { const b = v.querySelector('.disc'); b.tabIndex = k === i ? 0 : -1; b.setAttribute('aria-label', k === i ? `Lecture / pause : ${CONFIG.morceaux[k].titre}` : CONFIG.morceaux[k].titre); });
   $('now').textContent = CONFIG.morceaux[i].titre;
   [...$('dots').children].forEach((b, k) => b.firstChild.classList.toggle('on', k === i));
 }
 function goTo(target, ms = 520) {
   cancelAnimationFrame(anim);
   const from = rot, start = performance.now();
-  if (Math.abs(target - from) < 0.01) { rot = target; car.classList.remove('moving'); return render(); }
+  if (Math.abs(target - from) < 0.01) { rot = target; car.classList.remove('moving'); render(); return settled(); }
   car.classList.add('moving');
   const step = now => {
     const k = Math.min((now - start) / ms, 1), e = 1 - Math.pow(1 - k, 3);
     rot = from + (target - from) * e; render();
-    if (k < 1) anim = requestAnimationFrame(step); else car.classList.remove('moving');
+    if (k < 1) anim = requestAnimationFrame(step); else { car.classList.remove('moving'); settled(); }
   };
   anim = requestAnimationFrame(step);
 }
 const nearest = r => Math.round(r / STEP) * STEP;
 const shift = dir => goTo(nearest(rot) + dir * STEP);
+/* changement de vinyle par le visiteur (swipe, toucher, points, flèches) : l'extrait du
+   nouveau disque se lance tout seul une fois la roue posée */
+let navFrom = -1;
+function userNav() { unlockAudio(); if (navFrom < 0) navFrom = active; }
+function settled() {
+  if (navFrom < 0) return;
+  const changed = navFrom !== active; navFrom = -1;
+  if (changed && !playing) play(true);
+}
 function goToIndex(i) { const cur = nearest(rot), diff = mod(i - mod(Math.round(cur / STEP), N), N); goTo(cur + (diff > N / 2 ? diff - N : diff) * STEP); }
 
 /* Swipe : la roue suit le doigt, puis se cale sur le vinyle le plus proche */
@@ -230,6 +240,7 @@ let drag = null, dragEnd = 0;
 car.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
   cancelAnimationFrame(anim);
+  navFrom = active;
   drag = { x: e.clientX, y: e.clientY, rot, t: performance.now(), moved: false, id: e.pointerId, lastX: e.clientX, lastT: performance.now(), v: 0 };
 });
 car.addEventListener('pointermove', e => {
@@ -243,7 +254,8 @@ car.addEventListener('pointermove', e => {
 function endDrag(e) {
   if (!drag || (e && e.pointerId !== drag.id)) return;
   const d = drag; drag = null; car.classList.remove('drag');
-  if (!d.moved) return;
+  if (!d.moved) { navFrom = -1; return; }
+  unlockAudio();
   dragEnd = performance.now();
   const fling = Math.abs(d.v) > 0.35 ? -Math.sign(d.v) * STEP * 0.5 : 0;
   goTo(nearest(rot + fling));
@@ -254,10 +266,10 @@ car.addEventListener('click', e => {
   const b = e.target.closest('.disc'); if (!b) return;
   if (performance.now() - dragEnd < 300 || drag && drag.moved) return;
   const i = +b.dataset.i;
-  if (i === active) toggle(); else goToIndex(i);
+  if (i === active) { navFrom = -1; toggle(); } else { userNav(); goToIndex(i); }
 }, true);
-document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') shift(1); if (e.key === 'ArrowLeft') shift(-1); });
-$('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goToIndex([...$('dots').children].indexOf(b)); });
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { userNav(); shift(1); } if (e.key === 'ArrowLeft') { userNav(); shift(-1); } });
+$('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { userNav(); goToIndex([...$('dots').children].indexOf(b)); } });
 new ResizeObserver(render).observe(car);
 render();
 
@@ -335,60 +347,77 @@ async function playFile(m) {
     if (!data) throw new Error('extrait manquant');
     buffers[m.src] = await new Promise((ok, ko) => { const r = ctx.decodeAudioData(b64(data), ok, ko); if (r && r.then) r.then(ok, ko); });
   }
-  const buf = buffers[m.src], D = CONFIG.duree;
+  const buf = buffers[m.src], D = Math.min(CONFIG.duree, buf.duration), pos = Math.min(m.pos || 0, D - 0.05), left = D - pos;
   const src = ctx.createBufferSource(), g = ctx.createGain();
   src.buffer = buf; src.connect(g).connect(ctx.destination);
-  const t = ctx.currentTime + 0.03, off = Math.min(m.start || 0, Math.max(0, buf.duration - D));
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.8);
-  g.gain.setValueAtTime(1, t + D - 1.5); g.gain.linearRampToValueAtTime(0, t + D);
-  src.start(t, off, D);
-  playFile.t0 = t - off;
-  return () => { const s2 = ctx.currentTime; g.gain.cancelScheduledValues(s2); g.gain.setValueAtTime(g.gain.value, s2); g.gain.linearRampToValueAtTime(0, s2 + 0.3); try { src.stop(s2 + 0.35); } catch (e) {} };
+  const t = ctx.currentTime + 0.03;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (pos > 0 ? 0.15 : 0.8));   /* reprise après pause : fondu court */
+  if (left > 1.6) g.gain.setValueAtTime(1, t + left - 1.5);
+  g.gain.linearRampToValueAtTime(0, t + left);
+  src.start(t, pos, left);
+  return () => { const s2 = ctx.currentTime; g.gain.cancelScheduledValues(s2); g.gain.setValueAtTime(g.gain.value, s2); g.gain.linearRampToValueAtTime(0, s2 + 0.2); try { src.stop(s2 + 0.25); } catch (e) {} };
 }
 
+/* ---------- Lecture : play / pause / reprise ----------
+   cur = extrait en cours sur le vinyle de devant ; pos = où on en est (secondes) quand on met en pause. */
+function elapsed() { return (performance.now() - t0) / 1000; }
+function showRing(f) { prog.style.strokeDashoffset = C * (1 - f); setKnob(f); }
 function tick() {
-  const D = CONFIG.duree, el = (performance.now() - t0) / 1000;
-  prog.style.strokeDashoffset = C * (1 - Math.min(el / D, 1));
-  setKnob(Math.min(el / D, 1));
+  const D = CONFIG.duree, el = elapsed();
+  showRing(Math.min(el / D, 1));
   if (el >= D) return finish(true);
   raf = requestAnimationFrame(tick);
 }
-
+function setPlayingUI(on) {
+  car.classList.toggle('playing', on);
+  vins.forEach((v, k) => v.classList.toggle('playing', on && k === active));
+  $('icon').innerHTML = on ? PAUSE : PLAY;
+}
+/* remise à zéro complète (fin de l'extrait, ou changement de vinyle) */
 function finish(natural) {
   session++;
-  if (typeof fx !== 'undefined') fx.stop();
   cancelAnimationFrame(raf);
   if (stopFn && !natural) stopFn();
-  stopFn = null; playing = false;
-  car.classList.remove('playing');
-  vins.forEach(v => v.classList.remove('playing'));
-  $('icon').innerHTML = PLAY;
-  prog.style.strokeDashoffset = C;
-  setKnob(0);
+  stopFn = null; playing = false; paused = false; cur = null;
+  setPlayingUI(false); showRing(0);
 }
-
-let session = 0;
-async function toggle() {
-  if (playing) return finish(false);
+function pause() {
+  if (!playing) return;
+  session++;
+  cancelAnimationFrame(raf);
+  cur.pos = elapsed();
+  if (stopFn) stopFn();
+  stopFn = null; playing = false; paused = true;
+  setPlayingUI(false);                                   /* l'anneau reste là où on s'est arrêté */
+}
+/* iPhone / Android : le son doit être « déverrouillé » pendant un geste du visiteur */
+function unlockAudio() {
   try {
-    /* iPhone : jouer le son même si le bouton silencieux est activé */
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   /* joue même en mode silencieux */
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
-  } catch (e) { $('now').textContent = 'Audio bloqué'; return; }
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch (_) {}
+}
+async function play(fresh) {
+  unlockAudio();
+  if (!ctx) { $('now').textContent = 'Audio bloqué'; return; }
+  try { if (ctx.state === 'suspended') await ctx.resume(); } catch (_) {}
   const i = active, my = ++session;
-  playing = true;
-  car.classList.add('playing'); vins[i].classList.add('playing');
-  $('icon').innerHTML = STOP;
+  if (fresh || !cur || cur.i !== i) cur = { i, src: pick(i), pos: 0 };
+  playing = true; paused = false;
+  setPlayingUI(true);
   try {
-    const srcKey = pick(i);
-    const stop = await playFile({ src: srcKey, start: 0 });
+    const stop = await playFile(cur);
     if (my !== session || !playing || active !== i) { stop(); return; }
-    stopFn = stop; t0 = performance.now(); tick(); fx.start(srcKey, playFile.t0);
+    stopFn = stop; t0 = performance.now() - cur.pos * 1000; tick();
   } catch (e) {
     finish(false);
     $('now').textContent = 'Lecture impossible';
   }
+}
+function toggle() {
+  if (playing) return pause();
+  play(!(paused && cur && cur.i === active));
 }
 }
 </script>
