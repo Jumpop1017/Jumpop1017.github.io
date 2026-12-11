@@ -130,20 +130,59 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </div>
 
 <style>
-#room{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:clamp(20px,4vw,48px);overflow:auto;transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease)}
-#room.off{opacity:0;pointer-events:none;transform:scale(1.04);filter:blur(8px)}
-#room header{display:flex;align-items:center;gap:20px;margin-bottom:28px}
-#room h2{margin:0;font:400 clamp(48px,8vw,110px)/.85 Boba,'Big Shoulders Display',Impact,'Arial Narrow',sans-serif;color:var(--green)}
-.back{font:500 14px 'IBM Plex Mono',monospace;color:var(--red);padding:12px 14px;border:1px solid #3a2222;border-radius:8px;transition:background .3s,border-color .3s}
-.back:hover{background:#1c0f0f;border-color:var(--red)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
-.tiles div{aspect-ratio:16/10;border-radius:10px;background:#121512;border:1px solid #1e241e;display:flex;align-items:flex-end;padding:12px;font:500 12px 'IBM Plex Mono',monospace;color:#6d7a6e;transition:transform .5s var(--ease),border-color .3s}
-.tiles div:hover{transform:translateY(-4px);border-color:var(--green)}
+#room{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+#room.off{pointer-events:none;visibility:hidden}
+#room>*{transition:opacity .5s var(--ease),transform .6s var(--ease)}
+#room.off>*,#room.enter>*{opacity:0;transform:translateY(18px)}
+.zoom{position:fixed;z-index:11;background:#909090;border-radius:28px;pointer-events:none;transition:all .55s cubic-bezier(.7,0,.2,1)}
+/* bandeau = corps de disquette */
+.drive{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:clamp(12px,2vw,24px);padding:14px clamp(14px,3vw,32px) 14px clamp(14px,3vw,32px);background:#909090;border-bottom:10px solid #7c7c7c;border-radius:0 0 28px 28px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.drive .back{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;font:500 14px 'IBM Plex Mono',monospace;color:#2b2b2b}
+.drive .back i{display:grid;gap:5px}.drive .back i b{width:14px;height:14px;border-radius:50%;background:#333}
+.drive .back:hover{color:#000}.drive .back:focus-visible{outline:2px solid #2b2b2b;outline-offset:2px;border-radius:8px}
+.label{flex:1;display:flex;align-items:baseline;gap:14px;background:#2b2b2b;border-radius:12px;padding:10px 18px;min-height:64px}
+.label h2{margin:0;font:500 clamp(28px,5vw,58px)/1 'IBM Plex Mono',monospace;color:#B9E3BB;letter-spacing:.02em}
+.label span{font:500 13px 'IBM Plex Mono',monospace;color:#6d8a6e;white-space:nowrap}
+.grille{width:clamp(40px,6vw,70px);align-self:stretch;margin:-14px calc(-1*clamp(14px,3vw,32px)) -14px 0;background:#404040 repeating-linear-gradient(#2a2a2a 0 3px,transparent 3px 7px);border-radius:0 0 28px 0}
+/* fichiers */
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(16px,2.5vw,28px);padding:clamp(20px,4vw,44px) clamp(14px,3vw,32px) 60px;max-width:1400px;margin:0 auto}
+.files.img{grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr))}
+.file{display:block;text-align:left;background:#404040;border-radius:18px;padding:10px 10px 14px;transition:transform .45s var(--ease),background .3s;outline:none}
+.file .scr{display:block;position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#2b2b2b}
+.files.img .file .scr{aspect-ratio:1/1}
+.file .scr div{position:absolute;inset:0;transition:transform .7s var(--ease)}
+.file .scr::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .3s}
+.file .play{position:absolute;left:12px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(7,7,7,.65);display:grid;place-items:center}
+.file b{display:block;margin:12px 4px 2px;font:500 15px 'IBM Plex Mono',monospace;color:var(--green);transition:color .3s}
+.file small{display:block;margin:0 4px;font:400 12px 'IBM Plex Mono',monospace;color:#9a9a9a}
+.file:hover,.file:focus-visible{transform:translateY(-6px);background:#4a4a4a}
+.file:hover .scr div,.file:focus-visible .scr div{transform:scale(1.06)}
+.file:hover .scr::after,.file:focus-visible .scr::after{box-shadow:inset 0 0 0 2px var(--green)}
+.file:hover b,.file:focus-visible b{color:#B9E3BB}
+.demo{padding:0 clamp(14px,3vw,32px) 40px;text-align:center;font:400 12px 'IBM Plex Mono',monospace;color:#5d655e}
+/* lecteur */
+#viewer{position:fixed;inset:0;z-index:12;background:rgba(7,7,7,.86);display:grid;place-items:center;padding:16px;transition:opacity .35s}
+#viewer.off{opacity:0;pointer-events:none}
+.unit{width:min(1100px,100%);background:#909090;border-radius:28px;border-bottom:12px solid #7c7c7c;padding:14px;display:grid;grid-template-columns:1fr auto;gap:14px;transform:scale(.96);transition:transform .45s var(--ease)}
+#viewer:not(.off) .unit{transform:none}
+.unit .big{aspect-ratio:16/9;border-radius:14px;background:#2b2b2b;overflow:hidden;position:relative}
+.unit .big div{position:absolute;inset:0}
+.unit .side{width:clamp(46px,5vw,64px);border-radius:0 14px 14px 0;background:#404040 repeating-linear-gradient(#2a2a2a 0 3px,transparent 3px 7px)}
+.unit .info{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#2b2b2b;border-radius:12px;padding:12px 16px}
+.unit .info b{font:500 clamp(18px,2.4vw,26px) 'IBM Plex Mono',monospace;color:#B9E3BB}
+.unit .info span{font:400 13px 'IBM Plex Mono',monospace;color:#8a9a8b;flex:1}
+.unit .x{min-height:44px;padding:0 14px;border-radius:10px;font:500 13px 'IBM Plex Mono',monospace;color:#070707;background:var(--green)}
+@media (max-width:700px){.drive{border-radius:0 0 22px 22px}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.unit .side{display:none}.unit{grid-template-columns:1fr;padding:10px;border-radius:22px}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
 </style>
 <section id="room" class="off" aria-label="Contenu">
-<header><button class="back" id="back" type="button">← MENU</button><h2 id="roomTitle"></h2></header>
-<div class="tiles" id="tiles"></div>
+<header class="drive"><button class="back" id="back" type="button"><i aria-hidden="true"><b></b><b></b></i>MENU</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
+<div class="files" id="files"></div>
+<p class="demo">contenu d'exemple, à remplacer par tes projets</p>
 </section>
+<div id="viewer" class="off" role="dialog" aria-modal="true" aria-label="Lecteur">
+<div class="unit"><div class="big" id="vBig"></div><span class="side" aria-hidden="true"></span>
+<div class="info"><b id="vTitle"></b><span id="vMeta"></span><button class="x" id="vClose" type="button">EJECT ⏏</button></div></div>
+</div>
 
 <script>
 {
@@ -155,6 +194,12 @@ const DISKS = [
   {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: []},
 ];
 
+// Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
+const ITEMS = {
+  video: [['CLIP_ARTISTE', '2026', 'Réalisation · Montage'], ['COURT_METRAGE', '2025', 'Cadrage · Montage'], ['PUB_MARQUE', '2025', 'Montage · Étalonnage'], ['DOCUMENTAIRE', '2024', 'Réalisation'], ['AFTERMOVIE', '2024', 'Cadrage · Montage'], ['SHOWREEL', '2026', 'Montage']],
+  image: [['PORTRAIT_01', '2026', 'Photo'], ['RUE_PARIS', '2025', 'Photo'], ['MARTINIQUE', '2025', 'Photo'], ['STUDIO', '2024', 'Photo'], ['CONCERT', '2024', 'Photo'], ['NUIT', '2026', 'Photo'], ['MATIERE', '2025', 'Photo'], ['METRO', '2024', 'Photo']],
+  projet: [['POCHETTE_ALBUM', '2026', 'Graphisme'], ['MOTION_LOGO', '2025', 'Motion design'], ['IDENTITE_VISUELLE', '2025', 'Graphisme'], ['TITRAGE_FILM', '2024', 'Motion design']],
+};
 const $ = (s) => document.querySelector(s);
 const track = $('#track'), room = $('#room');
 
@@ -384,23 +429,63 @@ addEventListener('scroll', () => {
 const goMenu = (smooth) => scrollTo({top: track.offsetHeight - innerHeight, behavior: smooth ? 'smooth' : 'instant'});
 hint.addEventListener('click', (e) => { e.preventDefault(); goMenu(true); });
 
-// ---------- Ouverture d'une disquette ----------
-function open(id) {
-  const d = DISKS.find((x) => x.id === id);
+// ---------- Ouverture d'une disquette : la disquette s'agrandit et devient l'interface ----------
+const fill = (d, i) => `background:linear-gradient(${(i * 67) % 360}deg,${d.hues[i % 4]},${d.hues[(i + 2) % 4]})`;
+const playIcon = '<span class="play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="#80AF82"><path d="M3 1.5l9 5.5-9 5.5z"/></svg></span>';
+function open(id, instant) {
+  const d = DISKS.find((x) => x.id === id), list = ITEMS[id];
   $('#roomTitle').textContent = d.label;
-  $('#tiles').innerHTML = Array.from({length: 6}, (_, i) => `<div>emplacement ${i + 1}</div>`).join('');
-  room.classList.remove('off');
-  document.body.classList.add('lock');
+  $('#roomCount').textContent = String(list.length).padStart(2, '0') + ' FICHIERS';
+  const files = $('#files');
+  files.className = 'files' + (id === 'image' ? ' img' : '');
+  files.innerHTML = list.map(([t, y, r], i) => `<button class="file" type="button" data-i="${i}"><span class="scr"><div style="${fill(d, i)}"></div>${id === 'video' ? playIcon : ''}</span><b>${t}${id === 'video' ? '.MOV' : id === 'image' ? '.JPG' : ''}</b><small>${y} · ${r}</small></button>`).join('');
+  files.onclick = (e) => { const f = e.target.closest('.file'); if (f) view(d, +f.dataset.i); };
   history.replaceState(null, '', '#' + id);
+  document.body.classList.add('lock');
+  room.scrollTop = 0;
+  const src = document.querySelector(`.disk[data-id="${id}"] .face`);
+  const r = src && !instant ? src.getBoundingClientRect() : null;
+  if (!r || !r.width) { room.classList.remove('off'); return; }
+  const z = document.createElement('div');
+  z.className = 'zoom';
+  Object.assign(z.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
+  document.body.appendChild(z);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    Object.assign(z.style, {left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px', background: '#070707'});
+  }));
+  setTimeout(() => {
+    room.classList.add('enter'); room.classList.remove('off');
+    requestAnimationFrame(() => requestAnimationFrame(() => room.classList.remove('enter')));
+    z.remove();
+  }, 560);
 }
 function close() {
   room.classList.add('off');
   document.body.classList.remove('lock');
   hover(null);
+  if (mobile.matches) { const c = centerDisk(); hover(c); }
   history.replaceState(null, '', '#menu');
 }
 $('#back').addEventListener('click', close);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !room.classList.contains('off')) close(); });
+
+// Lecteur : le fichier s'ouvre dans un "lecteur" au style des disquettes
+const viewer = $('#viewer');
+function view(d, i) {
+  const [t, y, r] = ITEMS[d.id][i];
+  $('#vBig').innerHTML = `<div style="${fill(d, i)}"></div>`;
+  $('#vTitle').textContent = t;
+  $('#vMeta').textContent = `${y} · ${r}`;
+  viewer.classList.remove('off');
+  $('#vClose').focus();
+}
+const unview = () => viewer.classList.add('off');
+$('#vClose').addEventListener('click', unview);
+viewer.addEventListener('click', (e) => { if (e.target === viewer) unview(); });
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!viewer.classList.contains('off')) unview();
+  else if (!room.classList.contains('off')) close();
+});
 
 render(0);
 if (mobile.matches) centerOn('image', true);
@@ -408,7 +493,7 @@ addEventListener('resize', () => { if (mobile.matches && lastHot) centerOn(lastH
 document.fonts && document.fonts.ready.then(() => render(cur));
 const h = location.hash.slice(1);
 if (h === 'menu' || DISKS.some((d) => d.id === h)) { goMenu(false); target = cur = progress(); render(cur); }
-if (DISKS.some((d) => d.id === h)) open(h);
+if (DISKS.some((d) => d.id === h)) open(h, true);
 }
 </script>
 </body>
