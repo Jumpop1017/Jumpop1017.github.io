@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2000</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2003</span>
 </section>
 
 <style>
@@ -688,31 +688,35 @@ addEventListener('keydown', (e) => {
 });
 
 // ---------- Son d'ambiance sur le menu des disquettes ----------
-// Les navigateurs interdisent le son avant un geste : il se prépare au premier toucher / clic / touche,
-// puis monte quand on arrive sur les disquettes. Volume via Web Audio (seule façon de le régler sur iPhone).
+// Lecture directe par l'élément audio (pas de Web Audio : sur iPhone, le mode silencieux coupait tout).
+// Le navigateur exige un geste (toucher / clic / touche) pour "débloquer" le son : on le débloque
+// au premier geste en jouant en muet, puis la musique part toute seule quand on arrive sur les disquettes.
 const music = new Audio('belleville.mp3');
-music.loop = true; music.preload = 'auto';
-let actx = null, gain = null, started = false;
-const VOL = 0.7;
-function setVol(fast) {
-  if (!gain) return;
-  const v = room.classList.contains('off') ? VOL * seg(cur, 0.5, 1) : 0;
-  gain.gain.setTargetAtTime(v, actx.currentTime, fast ? 0.05 : 0.4);
+music.loop = true; music.preload = 'auto'; music.setAttribute('playsinline', ''); window.__music = music;
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+const VOL = 0.75;
+let unlocked = false, vol = 0;
+const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.5, 1) : 0;
+function unlock() {
+  if (unlocked) return;
+  music.muted = true;
+  const p = music.play();
+  if (p && p.then) p.then(() => {
+    unlocked = true;
+    if (level() < 0.02) music.pause();
+    music.muted = false;
+  }).catch(() => { music.muted = false; });
 }
-function startAudio() {
-  if (started) return;
-  started = true;
-  try {
-    actx = new (window.AudioContext || window.webkitAudioContext)();
-    gain = actx.createGain(); gain.gain.value = 0;
-    actx.createMediaElementSource(music).connect(gain).connect(actx.destination);
-    actx.resume();
-  } catch (e) { actx = null; gain = null; }
-  music.play().then(() => setVol()).catch(() => { started = false; });
-}
-['pointerdown', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, startAudio, {passive: true}));
-setInterval(() => setVol(), 120);
-document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (started) music.play().catch(() => {}); });
+['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, unlock, {passive: true}));
+setInterval(() => {
+  if (!unlocked) return;
+  const L = level();
+  vol += (L * VOL - vol) * 0.25;               // fondu (ordinateur, Android)
+  try { music.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
+  if (L > 0.3 && music.paused) music.play().catch(() => {});
+  else if (L < 0.05 && vol < 0.03 && !music.paused) music.pause();
+  else if (L < 0.3 && /iP(hone|ad|od)/.test(navigator.userAgent) && !music.paused) music.pause(); // iPhone ignore le volume
+}, 100);
 
 render(0);
 if (mobile.matches) centerOn('image', true);
