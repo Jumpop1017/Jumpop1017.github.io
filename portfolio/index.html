@@ -116,7 +116,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1752</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1755</span>
 </section>
 
 <style>
@@ -199,10 +199,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </div>
 
 <style>
-.dust{position:fixed;inset:-8%;z-index:50;pointer-events:none;background:url(dust.webp) center/cover;mix-blend-mode:screen;opacity:.85;animation:dust .9s steps(1) infinite}
-@keyframes dust{0%{transform:translate(0,0)}17%{transform:translate(-2%,1%) rotate(180deg)}34%{transform:translate(1%,-2%) scaleX(-1)}51%{transform:translate(-1%,2%) scaleY(-1)}68%{transform:translate(2%,0) rotate(180deg) scaleX(-1)}85%{transform:translate(0,-1%)}}
+.dust{position:fixed;inset:-12%;z-index:50;pointer-events:none;background:url(dust.webp) center/cover;mix-blend-mode:screen;will-change:transform,opacity}
+.dust.a{opacity:.7;animation:driftA 22s ease-in-out infinite alternate,breathe 7s ease-in-out infinite}
+.dust.b{opacity:.45;transform:rotate(180deg) scale(1.15);animation:driftB 31s ease-in-out infinite alternate,breathe 11s -4s ease-in-out infinite}
+.scratch{position:fixed;top:0;bottom:0;left:0;width:1px;z-index:50;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.35) 20%,rgba(255,255,255,.12) 60%,transparent);mix-blend-mode:screen;opacity:0;animation:scratch 9s 3s ease-in-out infinite}
+@keyframes driftA{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-3%)}}
+@keyframes driftB{0%{transform:rotate(180deg) scale(1.15) translate(0,0)}100%{transform:rotate(180deg) scale(1.15) translate(4%,3%)}}
+@keyframes breathe{0%,100%{opacity:var(--o,.7)}50%{opacity:calc(var(--o,.7)*.45)}}
+@keyframes scratch{0%{opacity:0;transform:translateX(18vw)}10%{opacity:.8}45%{opacity:.5;transform:translateX(26vw)}55%{opacity:0;transform:translateX(27vw)}100%{opacity:0;transform:translateX(70vw)}}
 </style>
-<div class="dust" aria-hidden="true"></div>
+<div class="dust a" aria-hidden="true" style="--o:.7"></div><div class="dust b" aria-hidden="true" style="--o:.45"></div><div class="scratch" aria-hidden="true"></div>
 <script>
 {
 const NAME = ['VIVARES', 'YONEL'];
