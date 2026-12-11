@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivares Yonel — Visual artist</title>
+<meta name="claude:search" content="Portfolio d'un artiste visuel conçu comme un petit système d'exploitation rétro. En faisant défiler l'écran d'accueil, le nom s'efface et le drapeau s'ouvre en fente de lecteur d'où sortent trois disquettes en 3D, Vidéo, Image et Projet, qui s'animent au survol avec un aperçu flou et tournant de leur contenu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@300;400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070707;--green:#80AF82;--red:#AA5252;--ink:#E9EFE9;--ease:cubic-bezier(.16,1,.3,1)}
+@font-face{font-family:Boba;src:url(boba.woff2) format('woff2');font-display:block}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#track{height:190vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.stage>*{position:absolute;inset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="track">
+<div class="stage" id="stage">
+
+<style>
+.bg{pointer-events:none;overflow:clip}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease)}
+.layer.on{opacity:.8}
+.spin{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;display:grid;grid-template-columns:repeat(6,1fr);gap:2vmax;filter:blur(18px) saturate(1.1);animation:spin 70s linear infinite}
+.spin div{border-radius:10px;background-size:cover;background-position:center}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,7,7,0) 20%,#070707 92%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div class="bg" id="bg"></div>
+
+<style>
+#intro{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#intro h1{margin:0;font:400 clamp(72px,21vw,300px)/.8 Boba,'Big Shoulders Display',Impact,'Arial Narrow',sans-serif;color:var(--green);display:flex;flex-wrap:wrap;justify-content:center;gap:0 .14em}
+#intro h1 span{display:inline-block;padding-bottom:.04em}
+#intro h1 i{display:inline-block;font-style:normal;will-change:transform,opacity}
+#intro h1 i b{display:inline-block;font-weight:inherit;transform:translateY(105%);opacity:0;animation:rise 1s var(--ease) forwards}
+#intro p{margin:0;font:300 clamp(18px,2.9vw,42px)/1 Inter,sans-serif;color:var(--red);letter-spacing:.02em}
+#intro p span{display:inline-block;opacity:0;animation:fade .9s .9s var(--ease) forwards}
+.flag{width:clamp(48px,5.3vw,76px);margin-top:12px;display:grid;opacity:0;animation:fade .8s 1.3s var(--ease) forwards}
+.flag b{height:clamp(12px,1.15vw,16px);transform:scaleX(0);animation:wipe .9s 1.3s var(--ease) forwards}
+.flag b:first-child{background:#680D0D}.flag b:last-child{background:#003C04;animation-delay:1.45s}
+#intro h1>span{will-change:transform,opacity,filter}
+@keyframes wipe{to{transform:none}}
+@keyframes rise{to{transform:none;opacity:1}}
+@keyframes fade{to{opacity:1}}
+</style>
+<div id="intro" aria-label="Accueil">
+<h1 aria-label="Vivares Yonel"></h1>
+<p id="sub"><span>VISUAL ARTIST</span></p>
+<div id="flag" aria-hidden="true"><div class="flag"><b></b><b></b></div></div>
+</div>
+
+<style>
+#menu{display:flex;align-items:center;justify-content:center}
+.disks{position:relative;display:flex;gap:clamp(12px,6vw,96px);padding:24px;perspective:1100px;justify-content:center}
+.rise{transform-style:preserve-3d;will-change:transform,opacity;transform-origin:50% 100%}
+.disks.wait{pointer-events:none}
+.disk{position:relative;display:block;width:clamp(96px,22vw,312px);aspect-ratio:312/356;transform-style:preserve-3d;outline:none;transition:transform .7s var(--ease)}
+.float{position:absolute;inset:0;transform-style:preserve-3d;animation:bob 6s ease-in-out infinite;animation-delay:var(--d)}
+.obj{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(10deg) rotateY(-16deg);transition:transform .8s var(--ease)}
+.obj>*{position:absolute;inset:0;border-radius:12.8%/11.2%;transition:filter .6s var(--ease)}
+.edge{background:var(--c);transform:translateZ(var(--z))}
+.face svg{width:100%;height:100%;display:block}
+.shadow{position:absolute;left:8%;right:8%;bottom:-11%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);transition:transform .7s var(--ease),opacity .7s;transform:translateZ(-60px)}
+.scr{fill:#2b2b2b}
+.lbl{fill:#80AF82;transition:fill .4s;white-space:pre}
+.disk.hot .lbl{fill:#B9E3BB}
+.slide{transition:transform .6s var(--ease)}
+.disks.peek .disk{transform:scale(.88)}
+.disks.peek .disk:not(.hot) .obj>*{filter:brightness(.38) grayscale(.6) blur(1px)}
+.disks .disk.hot{transform:translateY(-22px) scale(1.14)}
+.disk.hot .obj{transform:translateZ(40px) rotateX(calc(4deg + var(--rx,0deg))) rotateY(calc(-6deg + var(--ry,0deg)))}
+.disk.hot .shadow{transform:translateZ(-60px) scale(1.2);opacity:.6}
+.disk.hot .face{filter:drop-shadow(0 0 22px rgba(128,175,130,.25))}
+.disk.hot .slide{transform:translateY(-6px)}
+.disk:focus-visible .face{outline:2px solid var(--green);outline-offset:8px}
+@keyframes bob{50%{transform:translateY(-8px) rotateZ(.6deg)}}
+.cap{position:absolute;bottom:32px;left:0;right:0;margin:0;text-align:center;font:500 13px 'IBM Plex Mono',monospace;color:#7d8c7e;transition:opacity .4s}
+.dots{display:none}
+@media (max-width:700px){
+.disks{width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;justify-content:flex-start;gap:10vw;padding:90px 19vw 70px}
+.disks::-webkit-scrollbar{display:none}
+.disks.wait{scroll-snap-type:none}
+#intro h1{font-size:52vw;flex-direction:column;align-items:center;line-height:.8}
+.rise{flex:none;scroll-snap-align:center}
+.disk{width:62vw;max-width:300px}
+.disks.peek .disk{transform:scale(.86)}
+.disks .disk.hot{transform:translateY(-14px) scale(1.06)}
+.disk.hot .obj{animation:sway 5s ease-in-out infinite}
+.dots{display:flex;position:absolute;left:0;right:0;bottom:64px;justify-content:center;gap:4px;transition:opacity .4s}
+.dots button{width:44px;height:44px;display:grid;place-items:center}
+.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#3a423b;transition:background .3s,transform .3s}
+.dots button.on::after{background:var(--green);transform:scale(1.3)}
+.spin{width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;grid-template-columns:repeat(4,1fr);filter:blur(12px)}
+.sample{top:auto!important;bottom:12px;left:0;right:0;text-align:center}
+}
+@keyframes sway{0%,100%{transform:translateZ(30px) rotateX(6deg) rotateY(-14deg)}50%{transform:translateZ(30px) rotateX(2deg) rotateY(10deg)}}
+.sample{position:absolute;top:18px;right:20px;font-size:12px;color:#5d655e}
+</style>
+<section id="menu" aria-label="Menu">
+<div class="disks wait" id="disks"></div>
+<p class="cap" id="cap">choisis une disquette</p>
+<div class="dots" id="dots"></div>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias</span>
+</section>
+
+<style>
+.hint{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;justify-content:center;text-decoration:none;font:500 13px 'IBM Plex Mono',monospace;color:#6d7a6e;opacity:0;animation:fade .6s 2.2s forwards,blink 1.6s 2.8s infinite}
+.stage>.hint{inset:auto auto 32px 50%;transform:translateX(-50%)}
+@keyframes blink{50%{opacity:.25}}
+</style>
+<a class="hint" href="#menu" id="hint">scroll<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
+
+</div>
+</div>
+
+<style>
+#room{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:clamp(20px,4vw,48px);overflow:auto;transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease)}
+#room.off{opacity:0;pointer-events:none;transform:scale(1.04);filter:blur(8px)}
+#room header{display:flex;align-items:center;gap:20px;margin-bottom:28px}
+#room h2{margin:0;font:400 clamp(48px,8vw,110px)/.85 Boba,'Big Shoulders Display',Impact,'Arial Narrow',sans-serif;color:var(--green)}
+.back{font:500 14px 'IBM Plex Mono',monospace;color:var(--red);padding:12px 14px;border:1px solid #3a2222;border-radius:8px;transition:background .3s,border-color .3s}
+.back:hover{background:#1c0f0f;border-color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.tiles div{aspect-ratio:16/10;border-radius:10px;background:#121512;border:1px solid #1e241e;display:flex;align-items:flex-end;padding:12px;font:500 12px 'IBM Plex Mono',monospace;color:#6d7a6e;transition:transform .5s var(--ease),border-color .3s}
+.tiles div:hover{transform:translateY(-4px);border-color:var(--green)}
+</style>
+<section id="room" class="off" aria-label="Contenu">
+<header><button class="back" id="back" type="button">← MENU</button><h2 id="roomTitle"></h2></header>
+<div class="tiles" id="tiles"></div>
+</section>
+
+<script>
+{
+const NAME = ['VIVARES', 'YONEL'];
+// Remplace "previews" par les liens de tes miniatures (Cloudinary, Vimeo...) quand tu les auras.
+const DISKS = [
+  {id: 'video', label: 'VIDEO', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
+  {id: 'image', label: 'IMAGE', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
+  {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: []},
+];
+
+const $ = (s) => document.querySelector(s);
+const track = $('#track'), room = $('#room');
+
+// Lettres du nom : <i> bouge au scroll, <b> fait l'animation d'arrivée
+$('#intro h1').innerHTML = NAME.map((w, k) =>
+  '<span>' + [...w].map((c, i) => `<i><b style="animation-delay:${k * 0.18 + i * 0.045}s">${c}</b></i>`).join('') + '</span>'
+).join('');
+const words = [...document.querySelectorAll('#intro h1 > span')];
+
+function disk(d, k) {
+  const grille = Array.from({length: 21}, (_, i) => `<rect x="258" y="${156 + i * 7}" width="54" height="3" fill="#2a2a2a"/>`).join('');
+  const depth = 30, n = 15;
+  const edges = Array.from({length: n}, (_, i) => {
+    const v = Math.round(78 - i / (n - 1) * 46);
+    return `<span class="edge" style="--z:${-(i + 1) * depth / n}px;--c:rgb(${v},${v},${v})"></span>`;
+  }).reverse().join('');
+  return `<div class="rise"><button class="disk" type="button" data-id="${d.id}" aria-label="Ouvrir ${d.label}">
+<span class="shadow"></span><span class="float" style="--d:${-k * 1.7}s"><span class="obj">${edges}<span class="face">
+<svg viewBox="0 0 312 356" aria-hidden="true">
+<rect width="312" height="356" rx="40" fill="#404040"/>
+<path d="M40 0H272Q312 0 312 40V112Q312 134 290 134H252Q204 136 204 196V316Q204 356 164 356H40Q0 356 0 316V40Q0 0 40 0Z" fill="#7c7c7c"/>
+<path d="M44 12H268Q300 12 300 44V104Q300 122 282 122H250Q192 124 192 190V310Q192 344 158 344H44Q12 344 12 312V44Q12 12 44 12Z" fill="#909090"/>
+${grille}
+<g class="slide"><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
+<text class="lbl" x="156" y="94" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="62">${d.label}</text></g>
+<circle cx="42" cy="146" r="11" fill="#333"/><circle cx="42" cy="173" r="11" fill="#333"/>
+</svg></span></span></span></button></div>`;
+}
+
+function layer(d) {
+  const tiles = Array.from({length: 36}, (_, i) => {
+    const src = d.previews.length ? d.previews[i % d.previews.length] : null;
+    const a = d.hues[i % 4], b = d.hues[(i + 1) % 4];
+    const bg = src ? `background-image:url('${encodeURI(src)}')` : `background:linear-gradient(${(i * 47) % 360}deg,${a},${b})`;
+    return `<div style="${bg};aspect-ratio:${d.id === 'image' ? '1/1' : '16/10'}"></div>`;
+  }).join('');
+  return `<div class="layer" data-for="${d.id}"><div class="spin">${tiles}</div></div>`;
+}
+
+$('#disks').innerHTML = DISKS.map(disk).join('');
+$('#bg').innerHTML = DISKS.map(layer).join('');
+const disksEl = $('#disks');
+const rises = [...document.querySelectorAll('.rise')];
+
+// ---------- Survol des disquettes ----------
+let hover = function (id) {
+  document.querySelectorAll('.disk').forEach((el) => el.classList.toggle('hot', el.dataset.id === id));
+  document.querySelectorAll('.layer').forEach((el) => el.classList.toggle('on', el.dataset.for === id));
+  disksEl.classList.toggle('peek', !!id);
+  $('#cap').style.opacity = id ? 0 : '';
+}
+document.querySelectorAll('.disk').forEach((el) => {
+  el.addEventListener('pointerenter', () => hover(el.dataset.id));
+  el.addEventListener('focus', () => hover(el.dataset.id));
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--ry', (x * 18).toFixed(1) + 'deg');
+    el.style.setProperty('--rx', (-y * 18).toFixed(1) + 'deg');
+  });
+  el.addEventListener('pointerleave', () => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); });
+  el.addEventListener('click', (e) => {
+    if (Date.now() - dragEnd < 80) return;
+    if (!el.classList.contains('hot') && (mobile.matches || e.pointerType === 'touch')) {
+      if (mobile.matches) centerOn(el.dataset.id); else hover(el.dataset.id);
+      return;
+    }
+    open(el.dataset.id);
+  });
+});
+disksEl.addEventListener('pointerleave', () => { if (!mobile.matches) hover(null); });
+
+// ---------- Smartphone : carrousel, la disquette au centre est "survolée" automatiquement ----------
+const mobile = matchMedia('(max-width:700px)');
+const dotsEl = $('#dots');
+dotsEl.innerHTML = DISKS.map((d) => `<button type="button" data-id="${d.id}" aria-label="${d.label}"></button>`).join('');
+dotsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) centerOn(b.dataset.id); });
+function centerOn(id, instant) {
+  const el = document.querySelector(`.disk[data-id="${id}"]`).parentElement;
+  disksEl.scrollTo({left: el.offsetLeft - (disksEl.clientWidth - el.offsetWidth) / 2, behavior: instant ? 'instant' : 'smooth'});
+}
+function centerDisk() {
+  const r = disksEl.getBoundingClientRect(), cx = r.left + r.width / 2;
+  let best = null;
+  rises.forEach((el) => {
+    const b = el.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - cx);
+    if (!best || d < best.d) best = {d, id: el.firstElementChild.dataset.id};
+  });
+  return best.id;
+}
+// Glisser à la souris (utile sur ordinateur quand la fenêtre est étroite)
+let drag = null, dragEnd = 0;
+disksEl.addEventListener('pointerdown', (e) => {
+  if (!mobile.matches || e.pointerType !== 'mouse') return;
+  drag = {x: e.clientX, left: disksEl.scrollLeft, moved: false};
+  disksEl.style.scrollSnapType = 'none';
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 5) drag.moved = true;
+  disksEl.scrollLeft = drag.left - dx;
+});
+addEventListener('pointerup', () => {
+  if (!drag) return;
+  const moved = drag.moved; drag = null;
+  disksEl.style.scrollSnapType = '';
+  if (moved) { centerOn(centerDisk()); dragEnd = Date.now(); }
+});
+let cs;
+disksEl.addEventListener('scroll', () => {
+  if (!mobile.matches || !ready) return;
+  clearTimeout(cs);
+  cs = setTimeout(() => hover(centerDisk()), 90);
+}, {passive: true});
+
+let lastHot = null;
+const baseHover = hover;
+hover = (id) => {
+  baseHover(id);
+  lastHot = id;
+  dotsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+};
+
+// ---------- Transition au scroll : on traverse le nom, les disquettes arrivent du fond ----------
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const outCubic = (t) => 1 - (1 - t) ** 3;
+const outBack = (t) => { const c = 1.5; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+const inOut = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+
+const sub = $('#sub'), flag = $('#flag'), hint = $('#hint'), cap = $('#cap'), sample = $('#sample');
+let target = 0, cur = 0, raf = 0, ready = false;
+const order = [1, 0, 2]; // la disquette du milieu arrive en premier
+
+function progress() {
+  const max = track.offsetHeight - innerHeight;
+  return clamp(scrollY / max);
+}
+
+function render(p) {
+  // 1. On traverse le nom : les deux mots s'écartent et grossissent comme si la caméra passait entre eux
+  const a = inOut(seg(p, 0, 0.5));
+  words.forEach((el, i) => {
+    const side = i === 0 ? -1 : 1;
+    el.style.transform = `translateX(${side * a * 70}vw) scale(${1 + a * 3})`;
+    el.style.opacity = 1 - seg(p, 0.25, 0.5);
+    el.style.filter = `blur(${a * 10}px)`;
+  });
+  // Sous-titre et drapeau ne bougent pas : ils s'effacent simplement
+  const f = 1 - seg(p, 0.05, 0.25);
+  sub.style.opacity = flag.style.opacity = f < 1 ? f : '';
+  hint.style.visibility = p > 0.02 ? 'hidden' : '';
+
+  // 2. Les disquettes arrivent du fond en tournant sur elles-mêmes
+  order.forEach((i, k) => {
+    const el = rises[i];
+    const t = seg(p, 0.22 + k * 0.1, 0.72 + k * 0.1);
+    const e = outBack(t), c = outCubic(t);
+    const side = i - 1;
+    el.style.transform = `translate3d(${(1 - c) * side * -40}vw, ${(1 - c) * -6}vh, ${(1 - c) * -1800}px) rotateY(${(1 - e) * (180 + side * 60)}deg) rotateZ(${(1 - c) * side * 20}deg)`;
+    el.style.opacity = t > 0 ? Math.min(1, t * 2.5) : 0;
+  });
+
+  const z = seg(p, 0.85, 1);
+  cap.style.opacity = disksEl.classList.contains('peek') ? 0 : z;
+  sample.style.opacity = z;
+  const done = p > 0.97;
+  if (done !== ready) {
+    ready = done;
+    if (done && mobile.matches && !lastHot) centerOn('image', true);
+    disksEl.classList.toggle('wait', !done);
+    if (!done) hover(null);
+    else if (mobile.matches) hover(centerDisk());
+  }
+  dotsEl.style.opacity = z;
+}
+
+function tick() {
+  cur += (target - cur) * 0.28;
+  if (Math.abs(target - cur) < 0.0005) cur = target;
+  render(cur);
+  raf = cur !== target ? requestAnimationFrame(tick) : 0;
+}
+function kick() { target = progress(); if (!raf) raf = requestAnimationFrame(tick); }
+addEventListener('scroll', kick, {passive: true});
+addEventListener('resize', () => render(cur));
+
+// Si on lâche le scroll au milieu, on termine le mouvement tout seul
+// Molette ou doigt : l'animation se termine seule. Barre de scroll : elle suit exactement la barre.
+let idle, lastY = scrollY, dir = 1, lastWheel = 0, touching = false;
+addEventListener('wheel', () => { lastWheel = Date.now(); }, {passive: true});
+addEventListener('touchstart', () => { touching = true; lastWheel = Date.now(); }, {passive: true});
+addEventListener('touchend', () => { touching = false; lastWheel = Date.now(); }, {passive: true});
+addEventListener('scroll', () => {
+  if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1;
+  lastY = scrollY;
+  clearTimeout(idle);
+  idle = setTimeout(() => {
+    if (window.__noSnap || touching || Date.now() - lastWheel > 600) return;
+    const p = progress(), max = track.offsetHeight - innerHeight;
+    if (p > 0.04 && p < 0.96) scrollTo({top: dir > 0 ? max : 0, behavior: 'smooth'});
+  }, 140);
+}, {passive: true});
+
+const goMenu = (smooth) => scrollTo({top: track.offsetHeight - innerHeight, behavior: smooth ? 'smooth' : 'instant'});
+hint.addEventListener('click', (e) => { e.preventDefault(); goMenu(true); });
+
+// ---------- Ouverture d'une disquette ----------
+function open(id) {
+  const d = DISKS.find((x) => x.id === id);
+  $('#roomTitle').textContent = d.label;
+  $('#tiles').innerHTML = Array.from({length: 6}, (_, i) => `<div>emplacement ${i + 1}</div>`).join('');
+  room.classList.remove('off');
+  document.body.classList.add('lock');
+  history.replaceState(null, '', '#' + id);
+}
+function close() {
+  room.classList.add('off');
+  document.body.classList.remove('lock');
+  hover(null);
+  history.replaceState(null, '', '#menu');
+}
+$('#back').addEventListener('click', close);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !room.classList.contains('off')) close(); });
+
+render(0);
+if (mobile.matches) centerOn('image', true);
+addEventListener('resize', () => { if (mobile.matches && lastHot) centerOn(lastHot, true); });
+document.fonts && document.fonts.ready.then(() => render(cur));
+const h = location.hash.slice(1);
+if (h === 'menu' || DISKS.some((d) => d.id === h)) { goMenu(false); target = cur = progress(); render(cur); }
+if (DISKS.some((d) => d.id === h)) open(h);
+}
+</script>
+</body>
+</html>
