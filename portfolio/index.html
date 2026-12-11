@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1832</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1836</span>
 </section>
 
 <style>
@@ -620,7 +620,7 @@ function paintRing() {
 }
 function spin() {
   const prev = rg.ang;
-  if (!drag2) rg.ang += (rg.target - rg.ang) * 0.12;
+  if (!drag2) rg.ang += (rg.target - rg.ang) * 0.09;
   if (Math.abs(rg.target - rg.ang) < 0.02 && !drag2) rg.ang = rg.target;
   rg.zoom += (0 - rg.zoom) * 0.075; if (rg.zoom < 0.5) rg.zoom = 0;
   // l'anneau penche légèrement selon la vitesse : plus vivant
@@ -648,7 +648,7 @@ carEl.addEventListener('pointermove', (e) => {
   const dx = e.clientX - drag2.x, now = performance.now();
   if (Math.abs(dx) > 6) drag2.moved = true;
   drag2.v = (e.clientX - drag2.lx) / Math.max(1, now - drag2.t); drag2.lx = e.clientX; drag2.t = now;
-  rg.ang = rg.target = drag2.a - dx * (rg.step / (rg.cw * 0.85));
+  rg.ang = rg.target = drag2.a - dx * (rg.step / (rg.cw * 1.15));
 });
 function endDrag(e) {
   if (!drag2) return;
@@ -662,8 +662,11 @@ function endDrag(e) {
       rg.target = rg.ang + rel; rg.target = Math.round(rg.target / rg.step) * rg.step;
     }
   } else {
-    const fling = -d2.v * 220 * (rg.step / (rg.cw * 0.85));
-    rg.target = Math.round((rg.ang + fling) / rg.step) * rg.step;
+    // un swipe = un média maximum, dans le sens du geste
+    const base = Math.round(d2.a / rg.step) * rg.step;
+    const moved = rg.ang - base, fast = Math.abs(d2.v) > 0.35;
+    let dir = Math.abs(moved) > rg.step * 0.25 || fast ? Math.sign(fast ? -d2.v : moved) : 0;
+    rg.target = base + dir * rg.step;
   }
   kick2();
 }
@@ -674,7 +677,7 @@ carEl.addEventListener('wheel', (e) => {
   e.preventDefault();
   const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   if (Math.abs(dv) < 4 || Date.now() < wheelLock) return;
-  wheelLock = Date.now() + 260; goTo(dv > 0 ? 1 : -1);
+  wheelLock = Date.now() + 450; goTo(dv > 0 ? 1 : -1);
 }, {passive: false});
 addEventListener('resize', () => { if (!room.classList.contains('off')) layoutRing(); });
 addEventListener('keydown', (e) => {
