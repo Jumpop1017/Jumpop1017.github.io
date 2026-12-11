@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2015</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2018</span>
 </section>
 
 <style>
@@ -476,8 +476,52 @@ addEventListener('scroll', () => {
   }, 140);
 }, {passive: true});
 
+// ---------- Un seul geste suffit : molette ou doigt lancent toute la transition d'un coup ----------
+// (la barre de scroll, elle, continue de piloter l'animation à la main)
+let glideRaf = 0;
+function glide(down) {
+  if (glideRaf) return;
+  const max = track.offsetHeight - innerHeight, from = scrollY, to = down ? max : 0;
+  if (Math.abs(to - from) < 2) return;
+  const t0 = performance.now(), dur = 1400;
+  const ease = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur);
+    scrollTo({top: from + (to - from) * ease(t), behavior: 'instant'});
+    glideRaf = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  glideRaf = requestAnimationFrame(step);
+}
+const roomOpen = () => !room.classList.contains('off');
+addEventListener('wheel', (e) => {
+  if (roomOpen() || e.ctrlKey) return;
+  if (e.target.closest && e.target.closest('.disks') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (Math.abs(e.deltaY) < 2) return;
+  const p = progress();
+  if (e.deltaY > 0 && p < 0.99) glide(true);
+  else if (e.deltaY < 0 && p > 0.01) glide(false);
+}, {passive: false});
+let ty0 = null, tx0 = 0;
+addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; }, {passive: true});
+addEventListener('touchmove', (e) => {
+  if (roomOpen() || ty0 === null) return;
+  const dy = ty0 - e.touches[0].clientY, dx = tx0 - e.touches[0].clientX;
+  if (Math.abs(dx) > Math.abs(dy)) return;           // glissement horizontal : carrousel des disquettes
+  e.preventDefault();
+  if (Math.abs(dy) < 14) return;
+  const p = progress();
+  if (dy > 0 && p < 0.99) glide(true);
+  else if (dy < 0 && p > 0.01) glide(false);
+  ty0 = null;
+}, {passive: false});
+addEventListener('keydown', (e) => {
+  if (roomOpen()) return;
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); glide(true); }
+  else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); glide(false); }
+});
 const goMenu = (smooth) => scrollTo({top: track.offsetHeight - innerHeight, behavior: smooth ? 'smooth' : 'instant'});
-hint.addEventListener('click', (e) => { e.preventDefault(); goMenu(true); });
+hint.addEventListener('click', (e) => { e.preventDefault(); glide(true); });
 
 // ---------- Ouverture d'une disquette : la disquette s'agrandit et devient l'interface ----------
 const fill = (d, i) => `background:linear-gradient(${(i * 67) % 360}deg,${d.hues[i % 4]},${d.hues[(i + 2) % 4]})`;
