@@ -116,7 +116,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1755</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1758</span>
 </section>
 
 <style>
@@ -199,16 +199,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </div>
 
 <style>
-.dust{position:fixed;inset:-12%;z-index:50;pointer-events:none;background:url(dust.webp) center/cover;mix-blend-mode:screen;will-change:transform,opacity}
-.dust.a{opacity:.7;animation:driftA 22s ease-in-out infinite alternate,breathe 7s ease-in-out infinite}
-.dust.b{opacity:.45;transform:rotate(180deg) scale(1.15);animation:driftB 31s ease-in-out infinite alternate,breathe 11s -4s ease-in-out infinite}
-.scratch{position:fixed;top:0;bottom:0;left:0;width:1px;z-index:50;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.35) 20%,rgba(255,255,255,.12) 60%,transparent);mix-blend-mode:screen;opacity:0;animation:scratch 9s 3s ease-in-out infinite}
-@keyframes driftA{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-3%)}}
-@keyframes driftB{0%{transform:rotate(180deg) scale(1.15) translate(0,0)}100%{transform:rotate(180deg) scale(1.15) translate(4%,3%)}}
-@keyframes breathe{0%,100%{opacity:var(--o,.7)}50%{opacity:calc(var(--o,.7)*.45)}}
-@keyframes scratch{0%{opacity:0;transform:translateX(18vw)}10%{opacity:.8}45%{opacity:.5;transform:translateX(26vw)}55%{opacity:0;transform:translateX(27vw)}100%{opacity:0;transform:translateX(70vw)}}
+.dust{position:fixed;inset:-8%;z-index:50;pointer-events:none;background:url(dust-a.webp) center/cover;opacity:.85;animation:dust .9s steps(1) infinite}
+@keyframes dust{0%{transform:translate(0,0)}17%{transform:translate(-2%,1%) rotate(180deg)}34%{transform:translate(1%,-2%) scaleX(-1)}51%{transform:translate(-1%,2%) scaleY(-1)}68%{transform:translate(2%,0) rotate(180deg) scaleX(-1)}85%{transform:translate(0,-1%)}}
+.obj>.grain{background:url(dust-a.webp) 0 0/400px auto;transform:translateZ(1.5px);pointer-events:none;opacity:1;animation:grain .9s steps(1) infinite}
+@keyframes grain{0%{background-position:0 0}17%{background-position:-140px 90px}34%{background-position:60px -210px}51%{background-position:-260px -40px}68%{background-position:180px 150px}85%{background-position:-60px 260px}}
 </style>
-<div class="dust a" aria-hidden="true" style="--o:.7"></div><div class="dust b" aria-hidden="true" style="--o:.45"></div><div class="scratch" aria-hidden="true"></div>
+<div class="dust" id="dust" aria-hidden="true"></div>
 <script>
 {
 const NAME = ['VIVARES', 'YONEL'];
@@ -251,7 +247,7 @@ ${grille}
 <g class="slide"><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
 <text class="lbl" x="156" y="94" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="62">${d.label}</text></g>
 <circle cx="42" cy="146" r="11" fill="#333"/><circle cx="42" cy="173" r="11" fill="#333"/>
-</svg></span><span class="dim"></span></span></span></button></div>`;
+</svg></span><span class="grain"></span><span class="dim"></span></span></span></button></div>`;
 }
 
 function layer(d) {
@@ -376,6 +372,7 @@ const outCubic = (t) => 1 - (1 - t) ** 3;
 const outBack = (t) => { const c = 1.5; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 const inOut = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
+const dustEl = $('#dust');
 const sub = $('#sub'), flag = $('#flag'), hint = $('#hint'), cap = $('#cap'), sample = $('#sample');
 let target = 0, cur = 0, raf = 0, ready = false;
 const order = [1, 0, 2]; // la disquette du milieu arrive en premier
@@ -398,6 +395,8 @@ function render(p) {
   const f = 1 - seg(p, 0.05, 0.25);
   sub.style.opacity = flag.style.opacity = f < 1 ? f : '';
   hint.style.visibility = p > 0.02 ? 'hidden' : '';
+  dustEl.style.opacity = (1 - seg(p, 0.05, 0.4)) * 0.85;
+  dustEl.style.visibility = p > 0.4 ? 'hidden' : '';
 
   // 2. Les disquettes arrivent du fond en tournant sur elles-mêmes
   order.forEach((i, k) => {
@@ -488,7 +487,7 @@ async function insert(src, r) {
   ov.innerHTML = `<div class="ins-bg"></div>
 <div class="ins-drive" style="width:${dw}px;top:${slotY - 12}px"><span class="ins-slot"></span><i></i><i></i></div>
 <div class="ins-clip" style="height:${slotY}px"><div class="ins-disk">${src.innerHTML}</div><div class="ins-shade" style="width:${dw * 0.8}px"></div></div>
-<div class="ins-crt"></div>`;
+<div class="ins-crt"></div><div class="dust" style="z-index:3"></div>`;
   document.body.appendChild(ov);
   const bg = ov.querySelector('.ins-bg'), disk = ov.querySelector('.ins-disk'), drive = ov.querySelector('.ins-drive'), slot = ov.querySelector('.ins-slot'), crt = ov.querySelector('.ins-crt');
   Object.assign(disk.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
