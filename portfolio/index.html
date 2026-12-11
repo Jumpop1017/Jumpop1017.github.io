@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1819</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1827</span>
 </section>
 
 <style>
@@ -172,44 +172,32 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .file:hover .scr::after,.file:focus-visible .scr::after{box-shadow:inset 0 0 0 2px var(--green)}
 .file:hover b,.file:focus-visible b{color:#B9E3BB}
 .demo{padding:0 clamp(14px,3vw,32px) 40px;text-align:center;font:400 12px 'IBM Plex Mono',monospace;color:#5d655e}
-/* aperçu : le média flotte, les infos dessous, les touches au pouce */
-#viewer{position:fixed;inset:0;z-index:12;background:rgba(7,7,7,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px calc(200px + env(safe-area-inset-bottom));transition:opacity .35s}
-#viewer.off{opacity:0;pointer-events:none}
-.vbox{width:min(1000px,100%);display:flex;flex-direction:column;align-items:center;transform:translateY(14px) scale(.97);transition:transform .5s var(--ease)}
-#viewer:not(.off) .vbox{transform:none}
-.vfloat{width:100%;display:flex;justify-content:center;animation:bob 6s ease-in-out infinite}
-.frame{position:relative;width:100%;max-height:58vh;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#2b2b2b;box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(128,175,130,.35)}
-.frame.sq{width:auto;height:min(58vh,92vw);aspect-ratio:1/1}
-.frame div{position:absolute;inset:0;transition:opacity .25s,transform .35s var(--ease)}
-.frame div.out{opacity:0;transform:translateX(calc(var(--dir,1)*-6%))}
-.vinfo{align-self:stretch;max-width:1000px;margin:22px auto 0;padding:0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-.vinfo b{flex:1 1 100%;font:500 clamp(20px,3vw,30px)/1.2 'IBM Plex Mono',monospace;color:#B9E3BB;overflow-wrap:anywhere}
-.vinfo span{font:400 14px 'IBM Plex Mono',monospace;color:#9a9a9a}
-.vinfo em{font:500 14px 'IBM Plex Mono',monospace;font-style:normal;color:#6d8a6e;margin-left:auto}
-.vctl{position:absolute;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px}
-.key{width:62px;height:62px;border-radius:16px;background:#909090;border-bottom:6px solid #7c7c7c;display:grid;place-items:center;transition:transform .15s,border-bottom-width .15s;box-shadow:0 12px 24px rgba(0,0,0,.5)}
-.key .k{width:40px;height:34px;border-radius:9px;background:#2b2b2b;display:grid;place-items:center}
-.key .k{transition:box-shadow .2s,background .2s}
-.key:hover .k,.key:focus-visible .k,.key.lit .k{background:#1b261c;box-shadow:0 0 0 1px rgba(128,175,130,.6),0 0 16px rgba(128,175,130,.45)}
-.key:hover{transform:translateY(-2px)}
-.key:active{transform:translateY(4px);border-bottom-width:2px}
-.key:focus-visible{outline:2px solid var(--green);outline-offset:4px}
-@media (max-width:700px){#room{display:flex;flex-direction:column}.files{flex:1 0 auto;padding-top:22px;align-content:start}.demo{padding-bottom:20px}.drive{order:3;top:auto;bottom:0;border-radius:22px 22px 0 0;border-bottom:0;border-top:8px solid #7c7c7c;box-shadow:0 -18px 40px rgba(0,0,0,.6);padding-bottom:max(14px,env(safe-area-inset-bottom))}.grille{margin:-14px calc(-1*clamp(14px,3vw,32px)) calc(-1*max(14px,env(safe-area-inset-bottom))) 0;border-radius:0 22px 0 0}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
+/* contenu : carrousel circulaire 3D */
+#room{display:flex;flex-direction:column;overflow:hidden}
+.carousel{position:relative;flex:0 1 auto;height:min(62vh,100vw);margin-top:auto;min-height:0;perspective:900px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.carousel:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.card{--cw:min(58vw,560px);position:absolute;width:var(--cw);aspect-ratio:16/9;left:calc(var(--cw)/-2);top:calc(var(--cw)*-9/32);border-radius:16px;overflow:hidden;background:#2b2b2b;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(128,175,130,.3)}
+.ring.sq .card{--cw:min(54vw,400px);aspect-ratio:1/1;top:calc(var(--cw)/-2)}
+.card .media{position:absolute;inset:0 -14%;will-change:transform}
+.card .shade{position:absolute;inset:0;background:#070707;pointer-events:none}
+.card .play{position:absolute;left:14px;bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(7,7,7,.65);display:grid;place-items:center}
+.card.front{box-shadow:0 0 0 1px rgba(128,175,130,.7),0 30px 60px rgba(0,0,0,.7)}
+.detail{flex:none;text-align:center;padding:0 20px 22px;min-height:96px;margin-bottom:auto}
+.detail b{display:block;font:500 clamp(20px,3vw,30px)/1.25 'IBM Plex Mono',monospace;color:#B9E3BB;overflow-wrap:anywhere}
+.detail span{display:block;margin-top:4px;font:400 14px 'IBM Plex Mono',monospace;color:#9a9a9a}
+.detail em{display:block;margin-top:6px;font:500 13px 'IBM Plex Mono',monospace;font-style:normal;color:#6d8a6e}
+.detail.swap{animation:dIn .45s var(--ease)}
+@keyframes dIn{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:700px){.demo{padding-bottom:8px}.drive{order:3;top:auto;bottom:0;border-radius:22px 22px 0 0;border-bottom:0;border-top:8px solid #7c7c7c;box-shadow:0 -18px 40px rgba(0,0,0,.6);padding-bottom:max(14px,env(safe-area-inset-bottom))}.grille{margin:-14px calc(-1*clamp(14px,3vw,32px)) calc(-1*max(14px,env(safe-area-inset-bottom))) 0;border-radius:0 22px 0 0}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
 </style>
 <section id="room" class="off" aria-label="Contenu">
 <header class="drive"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
-<div class="files" id="files"></div>
+<div class="carousel" id="carousel"><div class="ring" id="ring"></div></div>
+<div class="detail" id="detail"><b id="dTitle"></b><span id="dMeta"></span><em id="dCount"></em></div>
 <p class="demo">contenu d'exemple, à remplacer par tes projets</p>
 </section>
-<div id="viewer" class="off" role="dialog" aria-modal="true" aria-label="Aperçu">
-<div class="vbox"><div class="vfloat"><div class="frame" id="vBig"></div></div>
-<div class="vinfo"><b id="vTitle"></b><span id="vMeta"></span><em id="vCount"></em></div></div>
-<div class="vctl">
-<button class="key" id="vPrev" type="button" aria-label="Précédent"><span class="k"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2L4 8l7 6z" fill="#80AF82"/></svg></span></button>
-<button class="key" id="vClose" type="button" aria-label="Fermer"><span class="k"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="#B9E3BB" stroke-width="2" stroke-linecap="round"/></svg></span></button>
-<button class="key" id="vNext" type="button" aria-label="Suivant"><span class="k"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2l7 6-7 6z" fill="#80AF82"/></svg></span></button>
-</div>
-</div>
+
 
 <style>
 .dust{position:fixed;inset:-8%;z-index:50;pointer-events:none;background:url(dust-a.webp) center/cover;opacity:.85;animation:dust .9s steps(1) infinite}
@@ -492,10 +480,7 @@ function open(id, instant) {
   const d = DISKS.find((x) => x.id === id), list = ITEMS[id];
   $('#roomTitle').textContent = d.label;
   $('#roomCount').textContent = String(list.length).padStart(2, '0') + ' FICHIERS';
-  const files = $('#files');
-  files.className = 'files' + (id === 'image' ? ' img' : '');
-  files.innerHTML = list.map(([t, y, r], i) => `<button class="file" type="button" data-i="${i}"><span class="scr"><div style="${fill(d, i)}"></div>${id === 'video' ? playIcon : ''}</span><b>${t}${id === 'video' ? '.MOV' : id === 'image' ? '.JPG' : ''}</b><small>${y} · ${r}</small></button>`).join('');
-  files.onclick = (e) => { const f = e.target.closest('.file'); if (f) view(d, +f.dataset.i); };
+  buildRing(d, list);
   history.replaceState(null, '', '#' + id);
   document.body.classList.add('lock');
   room.scrollTop = 0;
@@ -586,54 +571,97 @@ async function close() {
 }
 $('#back').addEventListener('click', close);
 
-// Lecteur : le fichier s'ouvre dans un "lecteur" au style des disquettes
-const viewer = $('#viewer');
-let vc = null; // {d, i}
-function show(i, dir) {
-  const {d} = vc, list = ITEMS[d.id];
-  i = (i + list.length) % list.length; vc.i = i;
-  const [t, y, r] = list[i];
-  const big = $('#vBig'), old = big.firstElementChild;
-  big.classList.toggle('sq', d.id === 'image');
-  const nu = document.createElement('div');
-  nu.setAttribute('style', fill(d, i));
-  if (old && dir) {
-    nu.classList.add('out'); nu.style.setProperty('--dir', -dir);
-    big.appendChild(nu);
-    old.style.setProperty('--dir', dir); old.classList.add('out');
-    requestAnimationFrame(() => requestAnimationFrame(() => nu.classList.remove('out')));
-    setTimeout(() => old.remove(), 350);
-  } else { big.innerHTML = ''; big.appendChild(nu); }
-  $('#vTitle').textContent = t + (d.id === 'video' ? '.MOV' : d.id === 'image' ? '.JPG' : '');
-  $('#vMeta').textContent = `${y} · ${r}`;
-  $('#vCount').textContent = `${i + 1} / ${list.length}`;
+// ---------- Carrousel circulaire 3D : on tourne l'anneau au doigt, le média de devant affiche son détail ----------
+const ringEl = $('#ring'), carEl = $('#carousel');
+const rg = {d: null, list: [], n: 0, step: 0, radius: 0, cw: 0, ang: 0, target: 0, front: -1, raf: 0, cards: []};
+const ext = (d) => d.id === 'video' ? '.MOV' : d.id === 'image' ? '.JPG' : '';
+function buildRing(d, list) {
+  Object.assign(rg, {d, list, n: list.length, ang: 0, target: 0, front: -1});
+  ringEl.classList.toggle('sq', d.id === 'image');
+  ringEl.innerHTML = list.map((_, i) => `<div class="card" data-i="${i}"><div class="media" style="${fill(d, i)}"></div>${d.id === 'video' ? playIcon : ''}<span class="shade"></span></div>`).join('');
+  rg.cards = [...ringEl.children];
+  layoutRing();
 }
-function view(d, i) {
-  vc = {d, i};
-  show(i, 0);
-  viewer.classList.remove('off');
-  $('#vClose').focus();
+function layoutRing() {
+  if (!rg.n) return;
+  rg.cw = rg.cards[0].offsetWidth;
+  rg.step = 360 / rg.n;
+  rg.radius = rg.n < 3 ? rg.cw : (rg.cw * 0.54) / Math.tan(Math.PI / rg.n);
+  rg.cards.forEach((c, i) => { c.style.transform = `rotateY(${i * rg.step}deg) translateZ(${rg.radius}px)`; });
+  paintRing();
 }
-const unview = () => viewer.classList.add('off');
-$('#vPrev').addEventListener('click', () => show(vc.i - 1, -1));
-$('#vNext').addEventListener('click', () => show(vc.i + 1, 1));
-// glisser du doigt sur l'écran du lecteur
-let sx = null;
-$('#vBig').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, {passive: true});
-$('#vBig').addEventListener('touchend', (e) => {
-  if (sx === null) return;
-  const dx = e.changedTouches[0].clientX - sx; sx = null;
-  if (Math.abs(dx) > 40) show(vc.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-});
-$('#vClose').addEventListener('click', unview);
-viewer.addEventListener('click', (e) => { if (e.target === viewer) unview(); });
-addEventListener('keydown', (e) => {
-  if (!viewer.classList.contains('off') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-    show(vc.i + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1); return;
+function paintRing() {
+  ringEl.style.transform = `translateZ(${-rg.radius}px) rotateY(${-rg.ang}deg)`;
+  rg.cards.forEach((c, i) => {
+    let rel = ((i * rg.step - rg.ang) % 360 + 540) % 360 - 180; // -180..180, 0 = devant
+    const k = Math.min(1, Math.abs(rel) / 90);
+    c.children[0].style.transform = `translateX(${(-rel / rg.step) * 9}%)`; // parallax
+    c.lastElementChild.style.opacity = (k * 0.78).toFixed(3);
+  });
+  const f = ((Math.round(rg.ang / rg.step) % rg.n) + rg.n) % rg.n;
+  if (f !== rg.front) {
+    if (rg.front >= 0) haptic();
+    rg.front = f;
+    rg.cards.forEach((c, i) => c.classList.toggle('front', i === f));
+    const [t, y, r] = rg.list[f];
+    $('#dTitle').textContent = t + ext(rg.d);
+    $('#dMeta').textContent = `${y} · ${r}`;
+    $('#dCount').textContent = `${f + 1} / ${rg.n}`;
+    const det = $('#detail'); det.classList.remove('swap'); void det.offsetWidth; det.classList.add('swap');
   }
-  if (e.key !== 'Escape') return;
-  if (!viewer.classList.contains('off')) unview();
-  else if (!room.classList.contains('off')) close();
+}
+function spin() {
+  if (!drag2) rg.ang += (rg.target - rg.ang) * 0.14;
+  if (Math.abs(rg.target - rg.ang) < 0.02 && !drag2) rg.ang = rg.target;
+  paintRing();
+  rg.raf = (rg.ang !== rg.target || drag2) ? requestAnimationFrame(spin) : 0;
+}
+const kick2 = () => { if (!rg.raf) rg.raf = requestAnimationFrame(spin); };
+const goTo = (idx) => { rg.target = Math.round(rg.ang / rg.step) * rg.step + (idx * rg.step); kick2(); };
+let drag2 = null;
+carEl.addEventListener('pointerdown', (e) => {
+  drag2 = {x: e.clientX, a: rg.ang, t: performance.now(), lx: e.clientX, v: 0, moved: false};
+  carEl.setPointerCapture(e.pointerId); kick2();
+});
+carEl.addEventListener('pointermove', (e) => {
+  if (!drag2) return;
+  const dx = e.clientX - drag2.x, now = performance.now();
+  if (Math.abs(dx) > 6) drag2.moved = true;
+  drag2.v = (e.clientX - drag2.lx) / Math.max(1, now - drag2.t); drag2.lx = e.clientX; drag2.t = now;
+  rg.ang = rg.target = drag2.a - dx * (rg.step / (rg.cw * 0.85));
+});
+function endDrag(e) {
+  if (!drag2) return;
+  const d2 = drag2; drag2 = null;
+  if (!d2.moved) {
+    // toucher une carte de côté la ramène devant
+    const card = e.target.closest && e.target.closest('.card');
+    if (card) {
+      const i = +card.dataset.i;
+      let rel = ((i * rg.step - rg.ang) % 360 + 540) % 360 - 180;
+      rg.target = rg.ang + rel; rg.target = Math.round(rg.target / rg.step) * rg.step;
+    }
+  } else {
+    const fling = -d2.v * 220 * (rg.step / (rg.cw * 0.85));
+    rg.target = Math.round((rg.ang + fling) / rg.step) * rg.step;
+  }
+  kick2();
+}
+carEl.addEventListener('pointerup', endDrag);
+carEl.addEventListener('pointercancel', endDrag);
+let wheelLock = 0;
+carEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (Math.abs(dv) < 4 || Date.now() < wheelLock) return;
+  wheelLock = Date.now() + 260; goTo(dv > 0 ? 1 : -1);
+}, {passive: false});
+addEventListener('resize', () => { if (!room.classList.contains('off')) layoutRing(); });
+addEventListener('keydown', (e) => {
+  if (room.classList.contains('off')) return;
+  if (e.key === 'ArrowRight') goTo(1);
+  else if (e.key === 'ArrowLeft') goTo(-1);
+  else if (e.key === 'Escape') close();
 });
 
 render(0);
