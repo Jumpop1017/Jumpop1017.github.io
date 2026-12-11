@@ -91,7 +91,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .disks::-webkit-scrollbar{display:none}
 .disks.wait{scroll-snap-type:none}
 #intro h1{font-size:52vw;flex-direction:column;align-items:center;line-height:.8}
-.rise{flex:none;scroll-snap-align:center}
+.rise{flex:none;scroll-snap-align:center;scroll-snap-stop:always}
+.disk{transition-duration:.35s}
+.obj{transition-duration:.4s}
+.halo,.obj>.dim{transition-duration:.35s}
+.layer{transition-duration:.45s}
 .disk{width:62vw;max-width:300px}
 .disks.peek .disk{transform:scale(.86)}
 .disks .disk.hot{transform:translateY(-14px) scale(1.06)}
@@ -259,11 +263,30 @@ addEventListener('pointerup', () => {
   disksEl.style.scrollSnapType = '';
   if (moved) { centerOn(centerDisk()); dragEnd = Date.now(); }
 });
-let cs;
+// Effet "coverflow" léger : les disquettes pivotent et reculent selon leur distance au centre, en suivant le doigt
+function coverflow() {
+  const r = disksEl.getBoundingClientRect(), cx = r.left + r.width / 2;
+  rises.forEach((el) => {
+    const w = el.offsetWidth;
+    const mid = el.offsetLeft - disksEl.scrollLeft + w / 2 + r.left;
+    const off = Math.max(-1.5, Math.min(1.5, (mid - cx) / (w * 1.15)));
+    const a = Math.min(1, Math.abs(off));
+    el.style.transform = `translateZ(${-a * 60}px) rotateY(${-off * 30}deg) scale(${1 - a * 0.1})`;
+    el.style.opacity = 1 - a * 0.3;
+  });
+}
+let cfRaf = 0;
 disksEl.addEventListener('scroll', () => {
-  if (!mobile.matches || !ready) return;
-  clearTimeout(cs);
-  cs = setTimeout(() => hover(centerDisk()), 90);
+  if (!mobile.matches || !ready || cfRaf) return;
+  cfRaf = requestAnimationFrame(() => {
+    cfRaf = 0;
+    coverflow();
+    const id = centerDisk();
+    if (id !== lastHot) {
+      hover(id);
+      try { navigator.vibrate && navigator.vibrate(6); } catch (e) {}
+    }
+  });
 }, {passive: true});
 
 let lastHot = null;
@@ -313,6 +336,7 @@ function render(p) {
     el.style.transform = `translate3d(${(1 - c) * side * -40}vw, ${(1 - c) * -6}vh, ${(1 - c) * -1800}px) rotateY(${(1 - e) * (180 + side * 60)}deg) rotateZ(${(1 - c) * side * 20}deg)`;
     el.style.opacity = t > 0 ? Math.min(1, t * 2.5) : 0;
   });
+  if (p > 0.97 && mobile.matches) coverflow();
 
   const z = seg(p, 0.85, 1);
   cap.style.opacity = disksEl.classList.contains('peek') ? 0 : z;
