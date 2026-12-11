@@ -201,6 +201,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="info"><button class="nav" id="vPrev" type="button" aria-label="Précédent"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 2L4 8l7 6z"/></svg></button><b id="vTitle"></b><span id="vMeta"></span><em id="vCount"></em><button class="nav" id="vNext" type="button" aria-label="Suivant"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2l7 6-7 6z"/></svg></button><button class="x" id="vClose" type="button" aria-label="Fermer">✕</button></div></div>
 </div>
 
+<style>
+.dust{position:fixed;inset:-8%;z-index:50;pointer-events:none;background:url(dust.webp) center/cover;mix-blend-mode:screen;opacity:.85;animation:dust .9s steps(1) infinite}
+@keyframes dust{0%{transform:translate(0,0)}17%{transform:translate(-2%,1%) rotate(180deg)}34%{transform:translate(1%,-2%) scaleX(-1)}51%{transform:translate(-1%,2%) scaleY(-1)}68%{transform:translate(2%,0) rotate(180deg) scaleX(-1)}85%{transform:translate(0,-1%)}}
+</style>
+<div class="dust" aria-hidden="true"></div>
 <script>
 {
 const NAME = ['VIVARES', 'YONEL'];
