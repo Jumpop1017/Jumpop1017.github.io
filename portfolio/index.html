@@ -46,7 +46,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .flag{width:clamp(48px,5.3vw,76px);margin-top:12px;display:grid;opacity:0;animation:fade .8s 1.3s var(--ease) forwards}
 .flag b{height:clamp(12px,1.15vw,16px);transform:scaleX(0);animation:wipe .9s 1.3s var(--ease) forwards}
 .flag b:first-child{background:#680D0D}.flag b:last-child{background:#003C04;animation-delay:1.45s}
-#intro h1>span{will-change:transform,opacity,filter}
+#intro h1>span{will-change:transform,opacity,filter;position:relative}
+#intro h1>span::after{content:attr(data-w);position:absolute;left:0;top:0;z-index:-1;color:transparent;text-shadow:0 0 .08em rgba(128,175,130,.9),0 0 .22em rgba(128,175,130,.45);pointer-events:none;opacity:0;animation:pulse 3.6s 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.15}50%{opacity:1}}
 @keyframes wipe{to{transform:none}}
 @keyframes rise{to{transform:none;opacity:1}}
 @keyframes fade{to{opacity:1}}
@@ -158,7 +160,7 @@ const track = $('#track'), room = $('#room');
 
 // Lettres du nom : <i> bouge au scroll, <b> fait l'animation d'arrivée
 $('#intro h1').innerHTML = NAME.map((w, k) =>
-  '<span>' + [...w].map((c, i) => `<i><b style="animation-delay:${k * 0.18 + i * 0.045}s">${c}</b></i>`).join('') + '</span>'
+  `<span data-w="${w}">` + [...w].map((c, i) => `<i><b style="animation-delay:${k * 0.18 + i * 0.045}s">${c}</b></i>`).join('') + '</span>'
 ).join('');
 const words = [...document.querySelectorAll('#intro h1 > span')];
 
