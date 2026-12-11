@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2006</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2008</span>
 </section>
 
 <style>
@@ -690,8 +690,8 @@ addEventListener('keydown', (e) => {
 // ---------- Son d'ambiance sur le menu des disquettes, avec fondu ----------
 // Le navigateur exige un geste (toucher / clic / touche) pour débloquer le son : on le débloque au
 // premier geste, puis la musique monte et descend en fondu selon qu'on est sur les disquettes ou non.
-// iPhone : le volume d'un <audio> n'est pas réglable, on passe donc par un gain Web Audio, en
-// déclarant une session "playback" pour que le mode silencieux ne coupe pas la musique.
+// iPhone : un site ne peut pas régler le volume d'un <audio> (et Web Audio est coupé par le mode
+// silencieux), donc la musique y démarre et s'arrête sans fondu. Fondu complet sur Android et ordinateur.
 const music = new Audio('belleville.mp3');
 music.loop = true; music.preload = 'auto'; music.setAttribute('playsinline', ''); window.__music = music;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -700,15 +700,6 @@ let unlocked = false, vol = 0, actx = null, gainNode = null;
 const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.45, 1) : 0;
 function unlock() {
   if (unlocked) return;
-  if (isIOS && navigator.audioSession) {
-    try {
-      navigator.audioSession.type = 'playback';
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      gainNode = actx.createGain(); gainNode.gain.value = 0;
-      actx.createMediaElementSource(music).connect(gainNode).connect(actx.destination);
-      actx.resume();
-    } catch (e) { actx = null; gainNode = null; }
-  }
   music.muted = true;
   const p = music.play();
   if (p && p.then) p.then(() => {
