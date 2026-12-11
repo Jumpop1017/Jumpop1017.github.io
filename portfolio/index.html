@@ -116,7 +116,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1738</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1742</span>
 </section>
 
 <style>
@@ -147,7 +147,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* bandeau = corps de disquette */
 .drive{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:clamp(12px,2vw,24px);padding:14px clamp(14px,3vw,32px) 14px clamp(14px,3vw,32px);background:#909090;border-bottom:10px solid #7c7c7c;border-radius:0 0 28px 28px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .drive .back{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;font:500 14px 'IBM Plex Mono',monospace;color:#2b2b2b}
-.drive .back i{display:grid;gap:5px}.drive .back i b{width:14px;height:14px;border-radius:50%;background:#333}
 .drive .back:hover{color:#000}.drive .back:focus-visible{outline:2px solid #2b2b2b;outline-offset:2px;border-radius:8px}
 .label{flex:1;display:flex;align-items:baseline;gap:14px;background:#2b2b2b;border-radius:12px;padding:10px 18px;min-height:64px}
 .label h2{margin:0;font:500 clamp(28px,5vw,58px)/1 'IBM Plex Mono',monospace;color:#B9E3BB;letter-spacing:.02em}
@@ -180,17 +179,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .unit .info{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#2b2b2b;border-radius:12px;padding:12px 16px}
 .unit .info b{font:500 clamp(18px,2.4vw,26px) 'IBM Plex Mono',monospace;color:#B9E3BB}
 .unit .info span{font:400 13px 'IBM Plex Mono',monospace;color:#8a9a8b;flex:1}
-.unit .x{min-height:44px;padding:0 14px;border-radius:10px;font:500 13px 'IBM Plex Mono',monospace;color:#070707;background:var(--green)}
+.unit .nav{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--green);background:#404040;transition:background .2s,color .2s}
+.unit .nav:hover{background:#4f4f4f;color:#B9E3BB}
+.unit .info em{font:500 13px 'IBM Plex Mono',monospace;font-style:normal;color:#6d8a6e}
+.unit .big div{transition:opacity .25s,transform .35s var(--ease)}
+.unit .big div.out{opacity:0;transform:translateX(calc(var(--dir,1)*-6%))}
+.unit .x{min-width:44px;min-height:44px;padding:0 14px;border-radius:10px;font:500 13px 'IBM Plex Mono',monospace;color:#070707;background:var(--green)}
 @media (max-width:700px){.drive{border-radius:0 0 22px 22px}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.unit .side{display:none}.unit{grid-template-columns:1fr;padding:10px;border-radius:22px}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
 </style>
 <section id="room" class="off" aria-label="Contenu">
-<header class="drive"><button class="back" id="back" type="button"><i aria-hidden="true"><b></b><b></b></i>MENU</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
+<header class="drive"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
 <div class="files" id="files"></div>
 <p class="demo">contenu d'exemple, à remplacer par tes projets</p>
 </section>
 <div id="viewer" class="off" role="dialog" aria-modal="true" aria-label="Lecteur">
 <div class="unit"><div class="big" id="vBig"></div><span class="side" aria-hidden="true"></span>
-<div class="info"><b id="vTitle"></b><span id="vMeta"></span><button class="x" id="vClose" type="button">EJECT ⏏</button></div></div>
+<div class="info"><button class="nav" id="vPrev" type="button" aria-label="Précédent"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 2L4 8l7 6z"/></svg></button><b id="vTitle"></b><span id="vMeta"></span><em id="vCount"></em><button class="nav" id="vNext" type="button" aria-label="Suivant"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2l7 6-7 6z"/></svg></button><button class="x" id="vClose" type="button" aria-label="Fermer">✕</button></div></div>
 </div>
 
 <script>
@@ -528,18 +532,48 @@ $('#back').addEventListener('click', close);
 
 // Lecteur : le fichier s'ouvre dans un "lecteur" au style des disquettes
 const viewer = $('#viewer');
-function view(d, i) {
-  const [t, y, r] = ITEMS[d.id][i];
-  $('#vBig').innerHTML = `<div style="${fill(d, i)}"></div>`;
-  $('#vTitle').textContent = t;
+let vc = null; // {d, i}
+function show(i, dir) {
+  const {d} = vc, list = ITEMS[d.id];
+  i = (i + list.length) % list.length; vc.i = i;
+  const [t, y, r] = list[i];
+  const big = $('#vBig'), old = big.firstElementChild;
+  const nu = document.createElement('div');
+  nu.setAttribute('style', fill(d, i));
+  if (old && dir) {
+    nu.classList.add('out'); nu.style.setProperty('--dir', -dir);
+    big.appendChild(nu);
+    old.style.setProperty('--dir', dir); old.classList.add('out');
+    requestAnimationFrame(() => requestAnimationFrame(() => nu.classList.remove('out')));
+    setTimeout(() => old.remove(), 350);
+  } else { big.innerHTML = ''; big.appendChild(nu); }
+  $('#vTitle').textContent = t + (d.id === 'video' ? '.MOV' : d.id === 'image' ? '.JPG' : '');
   $('#vMeta').textContent = `${y} · ${r}`;
+  $('#vCount').textContent = `${i + 1} / ${list.length}`;
+}
+function view(d, i) {
+  vc = {d, i};
+  show(i, 0);
   viewer.classList.remove('off');
   $('#vClose').focus();
 }
 const unview = () => viewer.classList.add('off');
+$('#vPrev').addEventListener('click', () => show(vc.i - 1, -1));
+$('#vNext').addEventListener('click', () => show(vc.i + 1, 1));
+// glisser du doigt sur l'écran du lecteur
+let sx = null;
+$('#vBig').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, {passive: true});
+$('#vBig').addEventListener('touchend', (e) => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 40) show(vc.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+});
 $('#vClose').addEventListener('click', unview);
 viewer.addEventListener('click', (e) => { if (e.target === viewer) unview(); });
 addEventListener('keydown', (e) => {
+  if (!viewer.classList.contains('off') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    show(vc.i + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1); return;
+  }
   if (e.key !== 'Escape') return;
   if (!viewer.classList.contains('off')) unview();
   else if (!room.classList.contains('off')) close();
