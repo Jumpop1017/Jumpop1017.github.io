@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2003</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2006</span>
 </section>
 
 <style>
@@ -687,18 +687,28 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') close();
 });
 
-// ---------- Son d'ambiance sur le menu des disquettes ----------
-// Lecture directe par l'élément audio (pas de Web Audio : sur iPhone, le mode silencieux coupait tout).
-// Le navigateur exige un geste (toucher / clic / touche) pour "débloquer" le son : on le débloque
-// au premier geste en jouant en muet, puis la musique part toute seule quand on arrive sur les disquettes.
+// ---------- Son d'ambiance sur le menu des disquettes, avec fondu ----------
+// Le navigateur exige un geste (toucher / clic / touche) pour débloquer le son : on le débloque au
+// premier geste, puis la musique monte et descend en fondu selon qu'on est sur les disquettes ou non.
+// iPhone : le volume d'un <audio> n'est pas réglable, on passe donc par un gain Web Audio, en
+// déclarant une session "playback" pour que le mode silencieux ne coupe pas la musique.
 const music = new Audio('belleville.mp3');
 music.loop = true; music.preload = 'auto'; music.setAttribute('playsinline', ''); window.__music = music;
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const VOL = 0.75;
-let unlocked = false, vol = 0;
-const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.5, 1) : 0;
+let unlocked = false, vol = 0, actx = null, gainNode = null;
+const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.45, 1) : 0;
 function unlock() {
   if (unlocked) return;
+  if (isIOS && navigator.audioSession) {
+    try {
+      navigator.audioSession.type = 'playback';
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode = actx.createGain(); gainNode.gain.value = 0;
+      actx.createMediaElementSource(music).connect(gainNode).connect(actx.destination);
+      actx.resume();
+    } catch (e) { actx = null; gainNode = null; }
+  }
   music.muted = true;
   const p = music.play();
   if (p && p.then) p.then(() => {
@@ -708,15 +718,25 @@ function unlock() {
   }).catch(() => { music.muted = false; });
 }
 ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, unlock, {passive: true}));
+function applyVol(v) {
+  if (gainNode) gainNode.gain.setTargetAtTime(v, actx.currentTime, 0.05);
+  else try { music.volume = Math.max(0, Math.min(1, v)); } catch (e) {}
+}
+const canFade = () => !!gainNode || !isIOS;
 setInterval(() => {
   if (!unlocked) return;
   const L = level();
-  vol += (L * VOL - vol) * 0.25;               // fondu (ordinateur, Android)
-  try { music.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
-  if (L > 0.3 && music.paused) music.play().catch(() => {});
-  else if (L < 0.05 && vol < 0.03 && !music.paused) music.pause();
-  else if (L < 0.3 && /iP(hone|ad|od)/.test(navigator.userAgent) && !music.paused) music.pause(); // iPhone ignore le volume
-}, 100);
+  if (canFade()) {
+    vol += (L * VOL - vol) * 0.07;                    // fondu progressif (~1,5 s)
+    if (Math.abs(L * VOL - vol) < 0.004) vol = L * VOL;
+    applyVol(vol);
+    if (vol > 0.002 && music.paused) music.play().catch(() => {});
+    else if (vol <= 0.002 && L === 0 && !music.paused) music.pause();
+  } else {                                            // vieux iPhone sans session audio : pas de fondu possible
+    if (L > 0.3 && music.paused) music.play().catch(() => {});
+    else if (L < 0.3 && !music.paused) music.pause();
+  }
+}, 50);
 
 render(0);
 if (mobile.matches) centerOn('image', true);
