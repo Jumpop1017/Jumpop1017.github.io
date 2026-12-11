@@ -74,11 +74,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .disk.hot .lbl{fill:#B9E3BB}
 .slide{transition:transform .6s var(--ease)}
 .disks.peek .disk{transform:scale(.88)}
-.disks.peek .disk:not(.hot) .obj>*{filter:brightness(.38) grayscale(.6) blur(1px)}
+.obj>.dim{background:#070707;opacity:0;transform:translateZ(1px);transition:opacity .6s var(--ease);pointer-events:none}
+.disks.peek .disk:not(.hot) .dim{opacity:.62}
+.halo{position:absolute;inset:-18% -24%;border-radius:50%;background:radial-gradient(closest-side,rgba(128,175,130,.55) 55%,rgba(128,175,130,.2) 78%,transparent);opacity:0;transform:translateZ(-40px) scale(.8);transition:opacity .6s var(--ease),transform .8s var(--ease);pointer-events:none}
+.disk.hot .halo{opacity:1;transform:translateZ(-40px) scale(1)}
 .disks .disk.hot{transform:translateY(-22px) scale(1.14)}
 .disk.hot .obj{transform:translateZ(40px) rotateX(calc(4deg + var(--rx,0deg))) rotateY(calc(-6deg + var(--ry,0deg)))}
 .disk.hot .shadow{transform:translateZ(-60px) scale(1.2);opacity:.6}
-.disk.hot .face{filter:drop-shadow(0 0 22px rgba(128,175,130,.25))}
 .disk.hot .slide{transform:translateY(-6px)}
 .disk:focus-visible .face{outline:2px solid var(--green);outline-offset:8px}
 @keyframes bob{50%{transform:translateY(-8px) rotateZ(.6deg)}}
@@ -164,7 +166,7 @@ function disk(d, k) {
     return `<span class="edge" style="--z:${-(i + 1) * depth / n}px;--c:rgb(${v},${v},${v})"></span>`;
   }).reverse().join('');
   return `<div class="rise"><button class="disk" type="button" data-id="${d.id}" aria-label="Ouvrir ${d.label}">
-<span class="shadow"></span><span class="float" style="--d:${-k * 1.7}s"><span class="obj">${edges}<span class="face">
+<span class="halo"></span><span class="shadow"></span><span class="float" style="--d:${-k * 1.7}s"><span class="obj">${edges}<span class="face">
 <svg viewBox="0 0 312 356" aria-hidden="true">
 <rect width="312" height="356" rx="40" fill="#404040"/>
 <path d="M40 0H272Q312 0 312 40V112Q312 134 290 134H252Q204 136 204 196V316Q204 356 164 356H40Q0 356 0 316V40Q0 0 40 0Z" fill="#7c7c7c"/>
@@ -173,7 +175,7 @@ ${grille}
 <g class="slide"><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
 <text class="lbl" x="156" y="94" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="62">${d.label}</text></g>
 <circle cx="42" cy="146" r="11" fill="#333"/><circle cx="42" cy="173" r="11" fill="#333"/>
-</svg></span></span></span></button></div>`;
+</svg></span><span class="dim"></span></span></span></button></div>`;
 }
 
 function layer(d) {
