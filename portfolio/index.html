@@ -116,7 +116,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1742</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1746</span>
 </section>
 
 <style>
@@ -433,7 +433,7 @@ addEventListener('scroll', () => {
   lastY = scrollY;
   clearTimeout(idle);
   idle = setTimeout(() => {
-    if (window.__noSnap || touching || Date.now() - lastWheel > 600) return;
+    if (window.__noSnap || touching || Date.now() - lastWheel > 600 || !room.classList.contains('off')) return;
     const p = progress(), max = track.offsetHeight - innerHeight;
     if (p > 0.04 && p < 0.96) scrollTo({top: dir > 0 ? max : 0, behavior: 'smooth'});
   }, 140);
@@ -507,9 +507,19 @@ async function insert(src, r) {
   busy = false;
 }
 
+// Revenir pile sur le menu des disquettes (Safari remet parfois le scroll à zéro quand on bloque la page)
+function ensureMenu() {
+  document.body.classList.remove('lock');
+  const max = track.offsetHeight - innerHeight;
+  scrollTo({top: max, behavior: 'instant'});
+  target = cur = 1;
+  render(1);
+  requestAnimationFrame(() => { if (scrollY < max - 2) scrollTo({top: max, behavior: 'instant'}); target = cur = 1; render(1); });
+}
 async function close() {
   if (busy) return;
   history.replaceState(null, '', '#menu');
+  ensureMenu();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     busy = true;
     // extinction cathodique : l'image se replie en une ligne, puis un point
@@ -524,7 +534,7 @@ async function close() {
     crt.remove();
     busy = false;
   } else room.classList.add('off');
-  document.body.classList.remove('lock');
+  ensureMenu();
   hover(null);
   if (mobile.matches) hover(centerDisk());
 }
