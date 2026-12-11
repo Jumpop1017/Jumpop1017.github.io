@@ -18,9 +18,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .stage{position:fixed;inset:0;overflow:clip}
 .stage>*{position:absolute;inset:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.dust{position:fixed;inset:-4%;z-index:30;pointer-events:none;background:url(dust.jpg) center/cover;mix-blend-mode:screen;opacity:.55;animation:film .5s steps(1) infinite}
+@keyframes film{0%{transform:translate(0,0)}25%{transform:translate(-1.2%,.8%)}50%{transform:translate(.9%,-1%)}75%{transform:translate(-.6%,-.5%)}}
 </style>
 </head>
 <body>
+<div class="dust" aria-hidden="true"></div>
 <div id="track">
 <div class="stage" id="stage">
 
@@ -116,7 +119,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1750</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1752</span>
 </section>
 
 <style>
