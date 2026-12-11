@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1827</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1832</span>
 </section>
 
 <style>
@@ -174,12 +174,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .demo{padding:0 clamp(14px,3vw,32px) 40px;text-align:center;font:400 12px 'IBM Plex Mono',monospace;color:#5d655e}
 /* contenu : carrousel circulaire 3D */
 #room{display:flex;flex-direction:column;overflow:hidden}
-.carousel{position:relative;flex:0 1 auto;height:min(62vh,100vw);margin-top:auto;min-height:0;perspective:900px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.carousel{position:relative;flex:0 1 auto;height:min(66vh,110vw);margin-top:auto;min-height:0;perspective:900px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .carousel:active{cursor:grabbing}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.card{--cw:min(58vw,560px);position:absolute;width:var(--cw);aspect-ratio:16/9;left:calc(var(--cw)/-2);top:calc(var(--cw)*-9/32);border-radius:16px;overflow:hidden;background:#2b2b2b;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(128,175,130,.3)}
-.ring.sq .card{--cw:min(54vw,400px);aspect-ratio:1/1;top:calc(var(--cw)/-2)}
+.card{--cw:min(80vw,760px);position:absolute;width:var(--cw);aspect-ratio:16/9;left:calc(var(--cw)/-2);top:calc(var(--cw)*-9/32);border-radius:16px;overflow:hidden;background:#2b2b2b;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(128,175,130,.3)}
+.ring.sq .card{--cw:min(72vw,520px);aspect-ratio:1/1;top:calc(var(--cw)/-2)}
 .card .media{position:absolute;inset:0 -14%;will-change:transform}
+.ringfloat{position:absolute;inset:0;transform-style:preserve-3d;animation:bob 6s ease-in-out infinite}
+.card{transition:box-shadow .5s var(--ease)}
+.ring.intro .card{animation:cardIn .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 80ms)}
+@keyframes cardIn{from{opacity:0}}
 .card .shade{position:absolute;inset:0;background:#070707;pointer-events:none}
 .card .play{position:absolute;left:14px;bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(7,7,7,.65);display:grid;place-items:center}
 .card.front{box-shadow:0 0 0 1px rgba(128,175,130,.7),0 30px 60px rgba(0,0,0,.7)}
@@ -187,13 +191,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .detail b{display:block;font:500 clamp(20px,3vw,30px)/1.25 'IBM Plex Mono',monospace;color:#B9E3BB;overflow-wrap:anywhere}
 .detail span{display:block;margin-top:4px;font:400 14px 'IBM Plex Mono',monospace;color:#9a9a9a}
 .detail em{display:block;margin-top:6px;font:500 13px 'IBM Plex Mono',monospace;font-style:normal;color:#6d8a6e}
-.detail.swap{animation:dIn .45s var(--ease)}
-@keyframes dIn{from{opacity:0;transform:translateY(10px)}}
+.detail.swap b{animation:dIn .6s var(--ease) both}
+.detail.swap span{animation:dIn .6s .07s var(--ease) both}
+.detail.swap em{animation:dIn .6s .14s var(--ease) both}
+@keyframes dIn{from{opacity:0;transform:translateY(12px);filter:blur(6px)}}
 @media (max-width:700px){.demo{padding-bottom:8px}.drive{order:3;top:auto;bottom:0;border-radius:22px 22px 0 0;border-bottom:0;border-top:8px solid #7c7c7c;box-shadow:0 -18px 40px rgba(0,0,0,.6);padding-bottom:max(14px,env(safe-area-inset-bottom))}.grille{margin:-14px calc(-1*clamp(14px,3vw,32px)) calc(-1*max(14px,env(safe-area-inset-bottom))) 0;border-radius:0 22px 0 0}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
 </style>
 <section id="room" class="off" aria-label="Contenu">
 <header class="drive"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
-<div class="carousel" id="carousel"><div class="ring" id="ring"></div></div>
+<div class="carousel" id="carousel"><div class="ringfloat"><div class="ring" id="ring"></div></div></div>
 <div class="detail" id="detail"><b id="dTitle"></b><span id="dMeta"></span><em id="dCount"></em></div>
 <p class="demo">contenu d'exemple, à remplacer par tes projets</p>
 </section>
@@ -486,7 +492,7 @@ function open(id, instant) {
   room.scrollTop = 0;
   const src = document.querySelector(`.disk[data-id="${id}"] .face`);
   const r = src && !instant ? src.getBoundingClientRect() : null;
-  if (!r || !r.width || matchMedia('(prefers-reduced-motion: reduce)').matches) { room.classList.remove('off'); return; }
+  if (!r || !r.width || matchMedia('(prefers-reduced-motion: reduce)').matches) { room.classList.remove('off'); ringIntro(); return; }
   insert(src, r);
 }
 
@@ -526,6 +532,7 @@ async function insert(src, r) {
   anim(drive, [{opacity: 1}, {opacity: 0}], {duration: 200});
   await anim(crt, [{top: slotY + 'px', transform: 'scaleX(0)', opacity: 1}, {top: H / 2 + 'px', transform: 'scaleX(1)', opacity: 1}], {duration: 260, easing: 'cubic-bezier(.16,1,.3,1)'});
   room.classList.remove('off');
+  ringIntro();
   room.style.clipPath = 'inset(50% 0 50% 0)';
   bg.style.opacity = 0;
   await Promise.all([
@@ -573,12 +580,12 @@ $('#back').addEventListener('click', close);
 
 // ---------- Carrousel circulaire 3D : on tourne l'anneau au doigt, le média de devant affiche son détail ----------
 const ringEl = $('#ring'), carEl = $('#carousel');
-const rg = {d: null, list: [], n: 0, step: 0, radius: 0, cw: 0, ang: 0, target: 0, front: -1, raf: 0, cards: []};
+const rg = {d: null, list: [], n: 0, step: 0, radius: 0, cw: 0, ang: 0, target: 0, front: -1, raf: 0, cards: [], zoom: 0, tilt: 0, vel: 0};
 const ext = (d) => d.id === 'video' ? '.MOV' : d.id === 'image' ? '.JPG' : '';
 function buildRing(d, list) {
   Object.assign(rg, {d, list, n: list.length, ang: 0, target: 0, front: -1});
   ringEl.classList.toggle('sq', d.id === 'image');
-  ringEl.innerHTML = list.map((_, i) => `<div class="card" data-i="${i}"><div class="media" style="${fill(d, i)}"></div>${d.id === 'video' ? playIcon : ''}<span class="shade"></span></div>`).join('');
+  ringEl.innerHTML = list.map((_, i) => `<div class="card" data-i="${i}" style="--i:${i}"><div class="media" style="${fill(d, i)}"></div>${d.id === 'video' ? playIcon : ''}<span class="shade"></span></div>`).join('');
   rg.cards = [...ringEl.children];
   layoutRing();
 }
@@ -587,14 +594,15 @@ function layoutRing() {
   rg.cw = rg.cards[0].offsetWidth;
   rg.step = 360 / rg.n;
   rg.radius = rg.n < 3 ? rg.cw : (rg.cw * 0.54) / Math.tan(Math.PI / rg.n);
-  rg.cards.forEach((c, i) => { c.style.transform = `rotateY(${i * rg.step}deg) translateZ(${rg.radius}px)`; });
   paintRing();
 }
 function paintRing() {
-  ringEl.style.transform = `translateZ(${-rg.radius}px) rotateY(${-rg.ang}deg)`;
+  ringEl.style.transform = `translateZ(${-rg.radius - rg.zoom}px) rotateX(${rg.tilt}deg) rotateY(${-rg.ang}deg)`;
   rg.cards.forEach((c, i) => {
     let rel = ((i * rg.step - rg.ang) % 360 + 540) % 360 - 180; // -180..180, 0 = devant
     const k = Math.min(1, Math.abs(rel) / 90);
+    const near = Math.max(0, 1 - Math.abs(rel) / rg.step); // 1 = pile devant
+    c.style.transform = `rotateY(${i * rg.step}deg) translateZ(${rg.radius + near * 40}px) scale(${0.88 + near * 0.12})`;
     c.children[0].style.transform = `translateX(${(-rel / rg.step) * 9}%)`; // parallax
     c.lastElementChild.style.opacity = (k * 0.78).toFixed(3);
   });
@@ -611,10 +619,22 @@ function paintRing() {
   }
 }
 function spin() {
-  if (!drag2) rg.ang += (rg.target - rg.ang) * 0.14;
+  const prev = rg.ang;
+  if (!drag2) rg.ang += (rg.target - rg.ang) * 0.12;
   if (Math.abs(rg.target - rg.ang) < 0.02 && !drag2) rg.ang = rg.target;
+  rg.zoom += (0 - rg.zoom) * 0.075; if (rg.zoom < 0.5) rg.zoom = 0;
+  // l'anneau penche légèrement selon la vitesse : plus vivant
+  rg.vel += ((rg.ang - prev) - rg.vel) * 0.3;
+  rg.tilt += (Math.max(-6, Math.min(6, rg.vel * 1.4)) - rg.tilt) * 0.15;
+  if (Math.abs(rg.tilt) < 0.01 && rg.ang === rg.target) rg.tilt = 0;
   paintRing();
-  rg.raf = (rg.ang !== rg.target || drag2) ? requestAnimationFrame(spin) : 0;
+  rg.raf = (rg.ang !== rg.target || drag2 || rg.zoom || rg.tilt) ? requestAnimationFrame(spin) : 0;
+}
+// apparition : l'anneau arrive du fond en tournant, les médias s'allument un par un
+function ringIntro() {
+  rg.zoom = 900; rg.ang = -rg.step * 2.5; rg.target = 0; rg.front = -1;
+  ringEl.classList.remove('intro'); void ringEl.offsetWidth; ringEl.classList.add('intro');
+  kick2();
 }
 const kick2 = () => { if (!rg.raf) rg.raf = requestAnimationFrame(spin); };
 const goTo = (idx) => { rg.target = Math.round(rg.ang / rg.step) * rg.step + (idx * rg.step); kick2(); };
