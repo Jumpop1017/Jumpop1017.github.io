@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2008</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2010</span>
 </section>
 
 <style>
@@ -693,10 +693,15 @@ addEventListener('keydown', (e) => {
 // iPhone : un site ne peut pas régler le volume d'un <audio> (et Web Audio est coupé par le mode
 // silencieux), donc la musique y démarre et s'arrête sans fondu. Fondu complet sur Android et ordinateur.
 const music = new Audio('belleville.mp3');
-music.loop = true; music.preload = 'auto'; music.setAttribute('playsinline', ''); window.__music = music;
+music.loop = false; music.preload = 'auto'; music.setAttribute('playsinline', ''); window.__music = music;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const VOL = 0.75;
 let unlocked = false, vol = 0, actx = null, gainNode = null;
+// Le fichier commence par un fondu d'entrée (2,5 s) : chaque arrivée sur les disquettes repart du début,
+// et la boucle reprend juste après le fondu pour ne pas le rejouer.
+const FADE_IN = 2.5;
+music.addEventListener('ended', () => { music.currentTime = FADE_IN; music.play().catch(() => {}); });
+const startFromTop = () => { try { music.currentTime = 0; } catch (e) {} return music.play().catch(() => {}); };
 const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.45, 1) : 0;
 function unlock() {
   if (unlocked) return;
@@ -721,10 +726,10 @@ setInterval(() => {
     vol += (L * VOL - vol) * 0.07;                    // fondu progressif (~1,5 s)
     if (Math.abs(L * VOL - vol) < 0.004) vol = L * VOL;
     applyVol(vol);
-    if (vol > 0.002 && music.paused) music.play().catch(() => {});
+    if (vol > 0.002 && music.paused) startFromTop();
     else if (vol <= 0.002 && L === 0 && !music.paused) music.pause();
   } else {                                            // vieux iPhone sans session audio : pas de fondu possible
-    if (L > 0.3 && music.paused) music.play().catch(() => {});
+    if (L > 0.3 && music.paused) startFromTop();
     else if (L < 0.3 && !music.paused) music.pause();
   }
 }, 50);
