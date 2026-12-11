@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2010</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2015</span>
 </section>
 
 <style>
@@ -695,7 +695,7 @@ addEventListener('keydown', (e) => {
 const music = new Audio('belleville.mp3');
 music.loop = false; music.preload = 'auto'; music.setAttribute('playsinline', ''); window.__music = music;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const VOL = 0.75;
+const VOL = 0.85; // le fichier est déjà adouci (-8 dB) pour que ce soit doux aussi sur iPhone
 let unlocked = false, vol = 0, actx = null, gainNode = null;
 // Le fichier commence par un fondu d'entrée (2,5 s) : chaque arrivée sur les disquettes repart du début,
 // et la boucle reprend juste après le fondu pour ne pas le rejouer.
