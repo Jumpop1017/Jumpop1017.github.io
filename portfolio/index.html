@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1150</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1155</span>
 </section>
 
 <style>
@@ -340,8 +340,8 @@ const NAME = ['VIVARES', 'YONEL'];
 // Remplace "previews" par les liens de tes miniatures (Cloudinary, Vimeo...) quand tu les auras.
 const DISKS = [
   {id: 'video', label: 'VIDEO', soft: ['Premiere Pro', 'After Effects'], tag: 'Des formats courts que je réalise et monte, plan par plan, selon ma vision.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
-  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
   {id: 'projet', label: 'PROJET', soft: ['After Effects', 'Illustrator', 'Premiere Pro', 'Maya', 'Blender', 'Photoshop'], tag: 'Motion design sur mesure : un univers unique pour chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
+  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
@@ -590,7 +590,7 @@ function renderAbout(q) {
 }
 let target = 0, cur = 0, raf = 0, ready = false;
 // la disquette au centre arrive en premier (sur téléphone : celle qu'on regardait en dernier)
-let memo = 'image', resetT = 0;
+let memo = 'projet', resetT = 0;
 function arrivalOrder() {
   const ci = mobile.matches ? Math.max(0, rises.findIndex((el) => el.firstElementChild.dataset.id === memo)) : 1;
   return {ci, order: [ci, ...[0, 1, 2].filter((i) => i !== ci).sort((a, b) => Math.abs(a - ci) - Math.abs(b - ci))]};
@@ -623,12 +623,12 @@ function render(p) {
   dustEl.style.visibility = p > 0.4 ? 'hidden' : '';
 
   // De retour sur l'accueil (disquettes invisibles), on replace le carrousel sur IMAGE en coulisses
-  // Revenu sur l'accueil (disquettes invisibles, mouvement terminé) : on prépare IMAGE au centre, en coulisses
-  if (p === 0 && memo !== 'image' && !resetT) resetT = setTimeout(() => {
+  // Revenu sur l'accueil (disquettes invisibles, mouvement terminé) : on prépare PROJET au centre, en coulisses
+  if (p === 0 && memo !== 'projet' && !resetT) resetT = setTimeout(() => {
     resetT = 0;
-    if (cur !== 0 || memo === 'image') return;
-    memo = 'image';
-    if (mobile.matches) { centerOn('image', true); hover('image'); }
+    if (cur !== 0 || memo === 'projet') return;
+    memo = 'projet';
+    if (mobile.matches) { centerOn('projet', true); hover('projet'); }
   }, 150);
   // 2. Les disquettes arrivent du fond en tournant sur elles-mêmes
   const {ci, order} = arrivalOrder();
@@ -1166,7 +1166,7 @@ setInterval(() => {
 }
 
 render(0);
-if (mobile.matches) centerOn('image', true);
+if (mobile.matches) centerOn('projet', true);
 addEventListener('resize', () => { if (mobile.matches) centerOn(memo, true); });
 // dès le chargement, le carrousel est déjà placé sur la bonne disquette (pas de recentrage à l'arrivée)
 requestAnimationFrame(() => { if (mobile.matches) { centerOn(memo, true); hover(memo); } });
