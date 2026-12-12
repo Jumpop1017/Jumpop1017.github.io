@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1125</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1130</span>
 </section>
 
 <style>
@@ -621,6 +621,8 @@ function render(p) {
   dustEl.style.opacity = (1 - seg(p, 0.05, 0.4)) * 0.85;
   dustEl.style.visibility = p > 0.4 ? 'hidden' : '';
 
+  // De retour sur l'accueil (disquettes invisibles), on replace le carrousel sur IMAGE en coulisses
+  if (p < 0.2 && memo !== 'image') { memo = 'image'; if (mobile.matches) centerOn('image', true); }
   // 2. Les disquettes arrivent du fond en tournant sur elles-mêmes
   const {ci, order} = arrivalOrder();
   order.forEach((i, k) => {
