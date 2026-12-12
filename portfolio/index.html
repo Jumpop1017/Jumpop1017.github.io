@@ -76,7 +76,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .disk.hot .lbl{fill:#B9E3BB}
 .slide{transition:transform .6s var(--ease)}
 .disks.peek .disk{transform:scale(.88)}
-.obj>.dim{background:#070707;opacity:0;transform:translateZ(1px);transition:opacity .6s var(--ease);pointer-events:none}
+.obj>.stickers{border-radius:0;transform:translateZ(4px);transform-style:preserve-3d;pointer-events:none}
+.stickers{container-type:inline-size}
+.stickers.many .stk{font-size:4.3cqw}
+.stk{position:absolute;display:block;padding:.45em .7em;font:500 5.4cqw/1 'IBM Plex Mono',monospace;font-style:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;border:.5cqw solid #f4f4f0;box-shadow:0 .6cqw 1.2cqw rgba(0,0,0,.35);transform:rotate(var(--r));transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.stk::after{content:"";position:absolute;right:-.5cqw;top:-.5cqw;width:2.6cqw;height:2.6cqw;background:linear-gradient(225deg,#f4f4f0 50%,rgba(0,0,0,.18) 50%);border-radius:0 inherit 0 0}
+.disk.hot .stk{transform:translateZ(6px) rotate(calc(var(--r) * .6)) scale(1.06);box-shadow:0 1.4cqw 2.4cqw rgba(0,0,0,.45)}
+.obj>.dim{background:#070707;opacity:0;transform:translateZ(10px);transition:opacity .6s var(--ease);pointer-events:none}
 .disks.peek .disk:not(.hot) .dim{opacity:.62}
 .halo{position:absolute;inset:-18% -24%;border-radius:50%;background:radial-gradient(closest-side,rgba(128,175,130,.55) 55%,rgba(128,175,130,.2) 78%,transparent);opacity:0;transform:translateZ(-40px) scale(.8);transition:opacity .6s var(--ease),transform .8s var(--ease);pointer-events:none}
 .disk.hot .halo{opacity:1;transform:translateZ(-40px) scale(1)}
@@ -121,7 +127,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0741</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0752</span>
 </section>
 
 <style>
@@ -144,6 +150,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ins-clip{position:absolute;left:0;right:0;top:0;overflow:hidden}
 .ins-disk{position:absolute;transform-origin:0 0;will-change:transform}
 .ins-disk svg{width:100%;height:100%;display:block}
+.ins-disk .stickers{position:absolute;inset:0}
 .ins-drive{position:absolute;left:50%;height:62px;transform:translateX(-50%);background:linear-gradient(#5a5a5a 0 22px,#404040 22px);border-radius:12px 12px 14px 14px;border-bottom:8px solid #2b2b2b;display:flex;align-items:flex-start;justify-content:center;padding-top:9px}
 .ins-drive i{position:absolute;bottom:12px;width:10px;height:10px;border-radius:50%;background:#2b2b2b;left:18px}.ins-drive i+i{left:34px}
 .ins-slot{width:80%;height:6px;border-radius:3px;background:#070707;box-shadow:inset 0 2px 2px rgba(0,0,0,.9),0 1px 0 #6a6a6a;transition:background .2s,box-shadow .2s}
@@ -237,9 +244,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 const NAME = ['VIVARES', 'YONEL'];
 // Remplace "previews" par les liens de tes miniatures (Cloudinary, Vimeo...) quand tu les auras.
 const DISKS = [
-  {id: 'video', label: 'VIDEO', tag: 'Des formats courts que je réalise et monte, plan par plan, selon ma vision.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
-  {id: 'image', label: 'IMAGE', tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
-  {id: 'projet', label: 'PROJET', tag: 'Motion design sur mesure : un univers unique pour chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
+  {id: 'video', label: 'VIDEO', soft: ['Premiere Pro', 'After Effects'], tag: 'Des formats courts que je réalise et monte, plan par plan, selon ma vision.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
+  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
+  {id: 'projet', label: 'PROJET', soft: ['After Effects', 'Illustrator', 'Premiere Pro', 'Maya', 'Blender', 'Photoshop'], tag: 'Motion design sur mesure : un univers unique pour chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
@@ -289,6 +296,24 @@ $('#intro h1').innerHTML = NAME.map((w, k) =>
 ).join('');
 const words = [...document.querySelectorAll('#intro h1 > span')];
 
+// Stickers des logiciels, collés "à la main" sur la zone grise de la disquette
+const STK = [
+  {bg: '#80AF82', fg: '#16241a', shape: '999px'}, {bg: '#AA5252', fg: '#fbe9e9', shape: '6px'},
+  {bg: '#2b2b2b', fg: '#B9E3BB', shape: '4px'}, {bg: '#E9E2CF', fg: '#2b2b2b', shape: '999px'},
+  {bg: '#0E383A', fg: '#CFE3CF', shape: '8px'}, {bg: '#D9C27A', fg: '#2b2217', shape: '3px'},
+];
+const SPOTS = {
+  2: [[8, 62, -8], [20, 78, 6]],
+  3: [[6, 58, -7], [22, 71, 5], [9, 84, -3]],
+  6: [[5, 52, -6], [9, 63, 4], [46, 61, 9], [4, 74, -4], [41, 85, -8], [7, 86, 5]],
+};
+function stickers(d, k) {
+  const spots = SPOTS[d.soft.length] || SPOTS[6];
+  return `<span class="stickers${d.soft.length > 4 ? ' many' : ''}" aria-hidden="true">` + d.soft.map((name, i) => {
+    const c = STK[(i + k * 2) % STK.length], [x, y, r] = spots[i];
+    return `<i class="stk" style="left:${x}%;top:${y}%;--r:${r}deg;background:${c.bg};color:${c.fg};border-radius:${c.shape}">${name}</i>`;
+  }).join('') + `</span>`;
+}
 function disk(d, k) {
   const grille = Array.from({length: 21}, (_, i) => `<rect x="258" y="${156 + i * 7}" width="54" height="3" fill="#2a2a2a"/>`).join('');
   const depth = 30, n = 15;
@@ -306,7 +331,7 @@ ${grille}
 <g class="slide"><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
 <text class="lbl" x="156" y="94" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="62">${d.label}</text></g>
 <circle cx="42" cy="146" r="11" fill="#333"/><circle cx="42" cy="173" r="11" fill="#333"/>
-</svg></span><span class="grain"></span><span class="dim"></span></span></span></button></div>`;
+</svg></span><span class="grain"></span>${stickers(d, k)}<span class="dim"></span></span></span></button></div>`;
 }
 
 function layer(d) {
@@ -592,7 +617,7 @@ async function insert(src, r) {
   // la fente est centrée sur slotY ; la disquette est coupée pile sur la fente et passe devant la lèvre arrière
   ov.innerHTML = `<div class="ins-bg"></div>
 <div class="ins-drive" style="width:${dw}px;top:${slotY - 12}px"><span class="ins-slot"></span><i></i><i></i></div>
-<div class="ins-clip" style="height:${slotY}px"><div class="ins-disk">${src.innerHTML}</div><div class="ins-shade" style="width:${dw * 0.8}px"></div></div>
+<div class="ins-clip" style="height:${slotY}px"><div class="ins-disk">${src.innerHTML}${(src.parentElement.querySelector('.stickers') || {outerHTML: ''}).outerHTML}</div><div class="ins-shade" style="width:${dw * 0.8}px"></div></div>
 <div class="ins-crt"></div><div class="dust" style="z-index:3"></div>`;
   document.body.appendChild(ov);
   const bg = ov.querySelector('.ins-bg'), disk = ov.querySelector('.ins-disk'), drive = ov.querySelector('.ins-drive'), slot = ov.querySelector('.ins-slot'), crt = ov.querySelector('.ins-crt');
