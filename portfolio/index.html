@@ -47,8 +47,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .flag b{height:clamp(12px,1.15vw,16px);transform:scaleX(0);animation:wipe .9s 1.3s var(--ease) forwards}
 .flag b:first-child{background:#680D0D}.flag b:last-child{background:#003C04;animation-delay:1.45s}
 #intro h1>span{will-change:transform,opacity,filter;position:relative}
-#intro h1>span::after{content:attr(data-w);position:absolute;left:0;top:0;z-index:-1;color:transparent;text-shadow:0 0 .08em rgba(128,175,130,.9),0 0 .22em rgba(128,175,130,.45);pointer-events:none;opacity:0;animation:pulse 3.6s 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.15}50%{opacity:1}}
+#intro h1>span::after{content:attr(data-w);position:absolute;left:0;top:0;z-index:-1;color:transparent;text-shadow:0 0 .06em rgba(128,175,130,.6),0 0 .18em rgba(128,175,130,.25);pointer-events:none;opacity:0;animation:pulse 3.6s 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.1}50%{opacity:.65}}
 @keyframes wipe{to{transform:none}}
 @keyframes rise{to{transform:none;opacity:1}}
 @keyframes fade{to{opacity:1}}
@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0733</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0741</span>
 </section>
 
 <style>
