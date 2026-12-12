@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1050</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1125</span>
 </section>
 
 <style>
@@ -514,16 +514,16 @@ addEventListener('pointerup', () => {
   if (moved) { centerOn(centerDisk()); dragEnd = Date.now(); }
 });
 // Effet "coverflow" léger : les disquettes pivotent et reculent selon leur distance au centre, en suivant le doigt
+// pose d'une disquette selon sa distance au centre ; k = 0..1 permet de l'atteindre en douceur pendant l'arrivée
+function cfPose(el, k = 1) {
+  const w = el.offsetWidth, cx = disksEl.clientWidth / 2;
+  const mid = el.offsetLeft - disksEl.scrollLeft + w / 2;
+  const off = Math.max(-1.5, Math.min(1.5, (mid - cx) / (w * 1.15))) * k;
+  const a = Math.min(1, Math.abs(off));
+  return {t: `translateZ(${-a * 60}px) rotateY(${-off * 30}deg) scale(${1 - a * 0.1})`, o: 1 - a * 0.3};
+}
 function coverflow() {
-  const r = disksEl.getBoundingClientRect(), cx = r.left + r.width / 2;
-  rises.forEach((el) => {
-    const w = el.offsetWidth;
-    const mid = el.offsetLeft - disksEl.scrollLeft + w / 2 + r.left;
-    const off = Math.max(-1.5, Math.min(1.5, (mid - cx) / (w * 1.15)));
-    const a = Math.min(1, Math.abs(off));
-    el.style.transform = `translateZ(${-a * 60}px) rotateY(${-off * 30}deg) scale(${1 - a * 0.1})`;
-    el.style.opacity = 1 - a * 0.3;
-  });
+  rises.forEach((el) => { const c = cfPose(el); el.style.transform = c.t; el.style.opacity = c.o; });
 }
 let cfRaf = 0;
 disksEl.addEventListener('scroll', () => {
@@ -628,17 +628,17 @@ function render(p) {
     const t = seg(p, 0.22 + k * 0.1, 0.72 + k * 0.1);
     const e = outBack(t), c = outCubic(t);
     const side = Math.max(-1, Math.min(1, i - ci));
-    el.style.transform = `translate3d(${(1 - c) * side * -40}vw, ${(1 - c) * -6}vh, ${(1 - c) * -1800}px) rotateY(${(1 - e) * (180 + side * 60)}deg) rotateZ(${(1 - c) * side * 20}deg)`;
-    el.style.opacity = t > 0 ? Math.min(1, t * 2.5) : 0;
+    const cf = mobile.matches ? cfPose(el, c) : null;   // sur téléphone, la pose du carrousel est atteinte pendant le vol : pas de saut à la fin
+    el.style.transform = `translate3d(${(1 - c) * side * -40}vw, ${(1 - c) * -6}vh, ${(1 - c) * -1800}px) rotateY(${(1 - e) * (180 + side * 60)}deg) rotateZ(${(1 - c) * side * 20}deg)` + (cf ? ' ' + cf.t : '');
+    el.style.opacity = (t > 0 ? Math.min(1, t * 2.5) : 0) * (cf ? cf.o : 1);
   });
-  if (p > 0.97 && mobile.matches) coverflow();
 
   const z = seg(p, 0.85, 1);
   cap.style.opacity = disksEl.classList.contains('peek') ? 0 : z;
   sample.style.opacity = z;
   ahint.style.opacity = z;
   ahint.style.pointerEvents = z > 0.5 ? '' : 'none';
-  const done = p > 0.97;
+  const done = p > 0.9;
   if (done !== ready) {
     ready = done;
     if (done && mobile.matches) centerOn(memo, true);   // déjà en place : aucun saut
@@ -685,6 +685,7 @@ addEventListener('scroll', () => {
 // ---------- Un seul geste suffit : molette ou doigt lancent toute la transition d'un coup ----------
 // (la barre de scroll, elle, continue de piloter l'animation à la main)
 let glideRaf = 0, gLock = false, lastWheelT = 0;
+const touchUI = matchMedia('(pointer: coarse)').matches;
 const pOf = (y) => { const [, M] = stops(); return M > 0 ? clamp(y / M) : 0; };
 const qOf = (y) => { const [, M, A] = stops(); return A - M > 1 ? clamp((y - M) / (A - M)) : 0; };
 function glide(down) {
@@ -704,7 +705,7 @@ function glide(down) {
     target = cur = p0 + (p1 - p0) * e;
     qT = qC = q0 + (q1 - q0) * e;
     render(cur); renderAbout(qC);
-    scrollTo({top: from + (to - from) * e, behavior: 'instant'});
+    if (!touchUI || t >= 1) scrollTo({top: from + (to - from) * e, behavior: 'instant'});
     if (t < 1) glideRaf = requestAnimationFrame(step);
     else { glideRaf = 0; target = cur = p1; qT = qC = q1; }
   };
