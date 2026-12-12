@@ -47,15 +47,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .flag b{height:clamp(12px,1.15vw,16px);transform:scaleX(0);animation:wipe .9s 1.3s var(--ease) forwards}
 .flag b:first-child{background:#680D0D}.flag b:last-child{background:#003C04;animation-delay:1.45s}
 @property --peek{syntax:'<length>';inherits:true;initial-value:0px}
-#intro h1{position:relative;animation:peek 7s 3.2s ease-in-out infinite}
+#intro h1{position:relative}
 #intro h1.nudge{animation:peekBig 1.8s ease-in-out 1}
-@keyframes peek{0%,70%,100%{--peek:0px}79%,86%{--peek:.2em}}
 @keyframes peekBig{0%,100%{--peek:0px}40%,60%{--peek:.42em}}
-#intro h1>.peekdisk{position:absolute;left:50%;top:50%;will-change:auto;width:.42em;transform:translate(-50%,-50%);opacity:0;animation:peekD 7s 3.2s ease-in-out infinite;pointer-events:none}
-#intro h1.nudge .peekdisk{animation:peekDBig 1.8s ease-in-out 1}
-.peekdisk svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 .06em rgba(128,175,130,.5))}
-@keyframes peekD{0%,72%,100%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-8deg)}80%,85%{opacity:.9;transform:translate(-50%,-50%) scale(1) rotate(4deg)}}
-@keyframes peekDBig{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}40%,60%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(-6deg)}}
 #intro h1>span{will-change:transform,opacity,filter;position:relative}
 #intro h1>span::after{content:attr(data-w);position:absolute;left:0;top:0;z-index:-1;color:transparent;text-shadow:0 0 .06em rgba(128,175,130,.6),0 0 .18em rgba(128,175,130,.25);pointer-events:none;opacity:0;animation:pulse 3.6s 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.1}50%{opacity:.65}}
@@ -114,7 +108,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tag.swap{animation:dIn .7s var(--ease) both}
 .dots{display:none}
 @media (max-width:700px){
-#intro h1>.peekdisk{width:.3em;margin-top:calc(-.6 * var(--peek))}
 .tag{bottom:114px;font-size:13px}
 .disks{width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;justify-content:flex-start;gap:10vw;padding:90px 19vw 70px}
 .disks::-webkit-scrollbar{display:none}
@@ -145,7 +138,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0806</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0815</span>
 </section>
 
 <style>
@@ -316,16 +309,7 @@ $('#intro h1').innerHTML = NAME.map((w, k) =>
 ).join('');
 const words = [...document.querySelectorAll('#intro h1 > span')];
 const stacked = matchMedia('(max-width:700px)');
-// la petite disquette se place pile au milieu de l'espace entre les deux mots
-function placePeek() {
-  const h = $('#intro h1'), pd = h.querySelector('.peekdisk'); if (!pd) return;
-  const hr = h.getBoundingClientRect(), a = words[0].getBoundingClientRect(), b = words[1].getBoundingClientRect();
-  if (!hr.width) return;
-  pd.style.left = (stacked.matches ? hr.width / 2 : (a.right + b.left) / 2 - hr.left) + 'px';
-  pd.style.top = (stacked.matches ? (a.bottom + b.top) / 2 - hr.top : hr.height / 2) + 'px';
-}
 // petite disquette aperçue au loin quand les deux mots s'entrouvrent
-$('#intro h1').insertAdjacentHTML('beforeend', `<span class="peekdisk" aria-hidden="true"><svg viewBox="0 0 312 356"><rect width="312" height="356" rx="40" fill="#404040"/><path d="M40 0H272Q312 0 312 40V112Q312 134 290 134H252Q204 136 204 196V316Q204 356 164 356H40Q0 356 0 316V40Q0 0 40 0Z" fill="#909090"/><rect x="32" y="28" width="248" height="92" rx="12" fill="#2b2b2b"/><rect x="70" y="64" width="172" height="18" rx="4" fill="#80AF82"/><circle cx="42" cy="146" r="11" fill="#333"/><circle cx="42" cy="173" r="11" fill="#333"/></svg></span>`);
 
 // Stickers des logiciels, collés "à la main" sur la zone grise de la disquette
 const STK = [
@@ -509,7 +493,7 @@ function render(p) {
     const side = i === 0 ? -1 : 1;
     // var(--peek) : les mots s'entrouvrent (côte à côte sur ordinateur, l'un au-dessus de l'autre sur téléphone)
     el.style.transform = stacked.matches
-      ? `translate(${side * a * 70}vw, calc(${i === 0 ? -1.2 : 0} * var(--peek))) scale(${1 + a * 3})`
+      ? `translate(${side * a * 70}vw, calc(${side} * var(--peek))) scale(${1 + a * 3})`
       : `translateX(calc(${side * a * 70}vw + ${side} * var(--peek))) scale(${1 + a * 3})`;
     el.style.opacity = 1 - seg(p, 0.25, 0.5);
     el.style.filter = `blur(${a * 10}px)`;
@@ -966,9 +950,7 @@ setInterval(() => {
 render(0);
 if (mobile.matches) centerOn('image', true);
 addEventListener('resize', () => { if (mobile.matches && lastHot) centerOn(lastHot, true); });
-document.fonts && document.fonts.ready.then(() => { render(cur); placePeek(); });
-addEventListener('resize', placePeek);
-setTimeout(placePeek, 300);
+document.fonts && document.fonts.ready.then(() => render(cur));
 const h = location.hash.slice(1);
 if (h === 'menu' || DISKS.some((d) => d.id === h)) { goMenu(false); target = cur = progress(); render(cur); }
 if (DISKS.some((d) => d.id === h)) open(h, true);
