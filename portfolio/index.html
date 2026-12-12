@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .disk.hot .slide{transform:translateY(-6px)}
 .disk:focus-visible .face{outline:2px solid var(--green);outline-offset:8px}
 @keyframes bob{50%{transform:translateY(-8px) rotateZ(.6deg)}}
-.cap{position:absolute;bottom:32px;left:0;right:0;margin:0;text-align:center;font:500 13px 'IBM Plex Mono',monospace;color:#7d8c7e;transition:opacity .4s}
+.cap{position:absolute;bottom:92px;left:0;right:0;margin:0;text-align:center;font:500 13px 'IBM Plex Mono',monospace;color:#7d8c7e;transition:opacity .4s}
 .tag{position:absolute;left:0;right:0;bottom:84px;margin:0 auto;max-width:min(88vw,560px);padding:0 16px;text-align:center;font:500 14px/1.45 'IBM Plex Mono',monospace;color:#B9E3BB;min-height:2.9em;pointer-events:none}
 .tag.swap{animation:dIn .7s var(--ease) both}
 .dots{display:none}
@@ -131,13 +131,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 @keyframes sway{0%,100%{transform:translateZ(30px) rotateX(6deg) rotateY(-14deg)}50%{transform:translateZ(30px) rotateX(2deg) rotateY(10deg)}}
 .sample{position:absolute;top:18px;right:20px;font-size:12px;color:#5d655e}
+.ahint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;justify-content:center;text-decoration:none;font:500 13px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#9fbf9f;opacity:0;transition:opacity .4s;white-space:nowrap}
+.ahint .cur{animation:blink 1s steps(1) infinite}
+.ahint svg{animation:blink 1.6s infinite}
+#menu.away .cap,#menu.away .tag,#menu.away .dots,#menu.away .sample,#menu.away .ahint{opacity:0!important;pointer-events:none}
+#menu.away .disks{pointer-events:none}
+@media (max-width:700px){.ahint{bottom:26px;flex-direction:row;gap:8px;min-height:36px}.sample{bottom:4px!important;font-size:11px}}
 </style>
 <section id="menu" aria-label="Menu">
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0817</span>
+<a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0905</span>
 </section>
 
 <style>
@@ -147,10 +154,85 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .stage>.hint{inset:auto auto 32px 50%;transform:translateX(-50%)}
 @keyframes blink{50%{opacity:.25}}
 </style>
+
+<style>
+#about{z-index:4;visibility:hidden;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(14,56,58,.18),transparent 70%),rgba(7,7,7,.94)}
+#about.on{pointer-events:auto}
+.ab-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(40px,7vh) 22px 56px;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.ab-in>*{width:100%;max-width:600px;flex:none}
+.ab-back{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-bottom:max(16px,4vh);font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#6d7a6e;transition:color .3s}
+.ab-back:hover,.ab-back.lit{color:#B9E3BB}
+.ab-k{margin:0 0 10px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#6d7a6e}
+.ab-k .cur{animation:blink 1s steps(1) infinite}
+.ab-name{margin:0;font:400 clamp(64px,16vw,150px)/.82 Boba,Inter,sans-serif;color:var(--green);text-shadow:0 0 .06em rgba(128,175,130,.6),0 0 .18em rgba(128,175,130,.25)}
+.ab-role{margin:12px 0 28px;font:300 14px Inter,sans-serif;letter-spacing:.2em;color:var(--red)}
+.ab-txt{margin:0 0 18px;font:400 17px/1.65 Inter,system-ui,sans-serif;color:#d6dcd6}
+.ab-cta{margin:0 0 36px;font:500 15px/1.55 'IBM Plex Mono',monospace;color:#B9E3BB}
+.ab-form{position:relative;margin:0 0 22px;padding:22px 20px 20px;border:1px solid #243024;border-radius:14px;background:rgba(14,56,58,.14)}
+.ab-f{display:block;margin:0 0 18px}
+.ab-f>span,.ab-l{display:block;margin:0 0 7px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--green)}
+.ab-f input,.ab-f textarea{display:block;width:100%;padding:12px;border:1px solid #2a352a;border-radius:8px;background:#070707;color:var(--ink);caret-color:var(--green);font:400 16px/1.45 'IBM Plex Mono',monospace;outline:none;resize:vertical;transition:border-color .3s,box-shadow .3s}
+.ab-f input:focus,.ab-f textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(128,175,130,.16)}
+.ab-f input::placeholder,.ab-f textarea::placeholder{color:#4a554b}
+.ab-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;border:0}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #2a352a;border-radius:999px;font:500 13px 'IBM Plex Mono',monospace;color:#9fb0a0;cursor:pointer;transition:background .25s,color .25s,border-color .25s,box-shadow .3s}
+.chip input:checked+span{background:var(--green);border-color:var(--green);color:#070707;box-shadow:0 0 14px rgba(128,175,130,.35)}
+.chip input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.ab-send{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1px solid var(--green);border-radius:10px;font:600 14px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--green);transition:background .25s,color .25s,box-shadow .3s}
+.ab-send:hover,.ab-send.lit{background:var(--green);color:#070707;box-shadow:0 0 22px rgba(128,175,130,.4)}
+.ab-send[disabled]{pointer-events:none;opacity:.75}
+.ab-bar{display:block;height:6px;margin:14px 0 0;border:1px solid #2a352a;border-radius:3px;overflow:hidden;opacity:0;transition:opacity .3s}
+.ab-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--green) 0 6px,transparent 6px 8px);transition:width .5s var(--ease)}
+.ab-form.busy .ab-bar,.ab-form.done .ab-bar{opacity:1}
+.ab-st{min-height:1.5em;margin:12px 0 0;text-align:center;font:500 13px/1.5 'IBM Plex Mono',monospace;color:#9fb0a0}
+.ab-st.ok{color:#B9E3BB}.ab-st.err{color:#d98a8a}
+.ab-st .cur{animation:blink 1s steps(1) infinite}
+.ab-ig{display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border-radius:14px;background:var(--green);color:#070707;text-decoration:none;transition:transform .35s var(--ease),box-shadow .35s}
+.ab-ig:hover,.ab-ig:active{transform:translateY(-2px);box-shadow:0 0 28px rgba(128,175,130,.45)}
+.ab-ig svg{flex:none}
+.ab-ig small{display:block;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;opacity:.7}
+.ab-ig b{display:block;font:600 21px/1.2 Inter,sans-serif}
+.ab-ig .arr{margin-left:auto;font:600 20px Inter,sans-serif}
+.ab-foot{margin:34px 0 0;text-align:center;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#454d46}
+@media (max-width:700px){.ab-txt{font-size:16px}.ab-form{padding:18px 16px 16px}}
+</style>
+<section id="about" aria-label="À propos">
+<div class="ab-in" id="abIn">
+<button class="ab-back" id="abBack" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>DISQUETTES</button>
+<p class="ab-k">&gt; PROFIL<b class="cur">_</b></p>
+<h2 class="ab-name">VIVARES YONEL</h2>
+<p class="ab-role">VISUAL ARTIST</p>
+<p class="ab-txt">Je suis VIVARES Yonel, artiste visuel originaire de la Martinique. Passionné d'image depuis toujours, j'ai débuté en autodidacte avant de me former au montage et à la postproduction, puis à la 3D. Réalisateur, monteur, motion designer, cadreur, graphiste et photographe, je travaille l'image sous toutes ses formes. Chaque projet est pour moi l'occasion de créer un univers qui lui est propre, de l'idée jusqu'au dernier plan.</p>
+<p class="ab-cta">Une idée, une marque à faire vivre ou une équipe à compléter ? Parlons-en, j'ai hâte de voir ce qu'on peut créer ensemble.</p>
+<form class="ab-form" id="abForm" novalidate>
+<p class="ab-k">&gt; MESSAGE DIRECT<b class="cur">_</b></p>
+<label class="ab-f"><span>NOM_</span><input name="name" autocomplete="name" required maxlength="120" placeholder="Votre nom"></label>
+<label class="ab-f"><span>E-MAIL_</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="160" placeholder="vous@exemple.com"></label>
+<fieldset class="ab-chips"><legend class="ab-l">TYPE DE PROJET_</legend>
+<label class="chip"><input type="radio" name="projet" value="Clip"><span>Clip</span></label>
+<label class="chip"><input type="radio" name="projet" value="Pub"><span>Pub</span></label>
+<label class="chip"><input type="radio" name="projet" value="Motion design"><span>Motion design</span></label>
+<label class="chip"><input type="radio" name="projet" value="Photo"><span>Photo</span></label>
+<label class="chip"><input type="radio" name="projet" value="Autre"><span>Autre</span></label>
+</fieldset>
+<label class="ab-f"><span>MESSAGE_</span><textarea name="message" rows="4" required maxlength="4000" placeholder="Parlez-moi de votre projet"></textarea></label>
+<input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="ab-send" id="abSend" type="submit">ENVOYER<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z"/></svg></button>
+<span class="ab-bar" aria-hidden="true"><i></i></span>
+<p class="ab-st" id="abSt" aria-live="polite"></p>
+</form>
+<a class="ab-ig" href="https://instagram.com/plusdemain" target="_blank" rel="noopener"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg><span><small>CONTACT PRINCIPAL · INSTAGRAM</small><b>@plusdemain</b></span><span class="arr" aria-hidden="true">↗</span></a>
+<p class="ab-foot">© 2026 VIVARES Yonel · Visual artist</p>
+</div>
+</section>
 <a class="hint" href="#menu" id="hint"><span>INSÉREZ UNE DISQUETTE<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
 
 </div>
 </div>
+<div id="track2" style="height:100vh" aria-hidden="true"></div>
 
 <style>
 #room{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;overscroll-behavior:contain}
@@ -477,6 +559,32 @@ const inOut = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
 const dustEl = $('#dust'), reelEl = $('#reel');
 const sub = $('#sub'), flag = $('#flag'), hint = $('#hint'), cap = $('#cap'), sample = $('#sample');
+const ahint = $('#ahint'), menuEl = $('#menu'), aboutEl = $('#about'), abIn = $('#abIn');
+// Trois arrêts : accueil, disquettes, À propos
+function stops() {
+  const M = track.offsetHeight - innerHeight, A = document.documentElement.scrollHeight - innerHeight;
+  return [0, M, Math.max(M, A)];
+}
+function aboutProgress() { const [, M, A] = stops(); return A - M > 1 ? clamp((scrollY - M) / (A - M)) : 0; }
+const abFocus = () => { const a = document.activeElement; return !!a && aboutEl.contains(a) && /INPUT|TEXTAREA/.test(a.tagName); };
+let qT = 0, qC = 0, away = false;
+// Les disquettes repartent dans la profondeur, la page À propos arrive
+function renderAbout(q) {
+  const e = inOut(q), r = outCubic(seg(q, 0.3, 1));
+  disksEl.style.transform = q > 0 ? `translate3d(0, ${-e * 12}vh, 0) scale(${1 - e * 0.62})` : '';
+  disksEl.style.opacity = q > 0 ? 1 - seg(q, 0, 0.6) : '';
+  aboutEl.style.visibility = q > 0.01 ? 'visible' : 'hidden';
+  aboutEl.style.opacity = seg(q, 0.3, 1);
+  abIn.style.transform = q < 1 ? `translateY(${(1 - r) * 70}px) scale(${0.94 + r * 0.06})` : '';
+  aboutEl.classList.toggle('on', q > 0.9);
+  const a = q > 0.02;
+  if (a !== away) {
+    away = a;
+    menuEl.classList.toggle('away', a);
+    if (a) hover(null);
+    else if (ready && mobile.matches) hover(centerDisk());
+  }
+}
 let target = 0, cur = 0, raf = 0, ready = false;
 const order = [1, 0, 2]; // la disquette du milieu arrive en premier
 
@@ -519,6 +627,8 @@ function render(p) {
   const z = seg(p, 0.85, 1);
   cap.style.opacity = disksEl.classList.contains('peek') ? 0 : z;
   sample.style.opacity = z;
+  ahint.style.opacity = z;
+  ahint.style.pointerEvents = z > 0.5 ? '' : 'none';
   const done = p > 0.97;
   if (done !== ready) {
     ready = done;
@@ -533,12 +643,16 @@ function render(p) {
 function tick() {
   cur += (target - cur) * 0.28;
   if (Math.abs(target - cur) < 0.0005) cur = target;
+  qC += (qT - qC) * 0.2;
+  if (Math.abs(qT - qC) < 0.0005) qC = qT;
   render(cur);
-  raf = cur !== target ? requestAnimationFrame(tick) : 0;
+  renderAbout(qC);
+  raf = cur !== target || qC !== qT ? requestAnimationFrame(tick) : 0;
 }
-function kick() { target = progress(); if (!raf) raf = requestAnimationFrame(tick); }
+// Pendant la saisie dans le formulaire, le clavier du téléphone peut faire bouger la page : on reste sur À propos
+function kick() { const f = abFocus(); target = f ? 1 : progress(); qT = f ? 1 : aboutProgress(); if (!raf) raf = requestAnimationFrame(tick); }
 addEventListener('scroll', kick, {passive: true});
-addEventListener('resize', () => render(cur));
+addEventListener('resize', () => { render(cur); renderAbout(qC); });
 
 // Si on lâche le scroll au milieu, on termine le mouvement tout seul
 // Molette ou doigt : l'animation se termine seule. Barre de scroll : elle suit exactement la barre.
@@ -552,8 +666,10 @@ addEventListener('scroll', () => {
   clearTimeout(idle);
   idle = setTimeout(() => {
     if (window.__noSnap || touching || Date.now() - lastWheel > 600 || !room.classList.contains('off')) return;
-    const p = progress(), max = track.offsetHeight - innerHeight;
-    if (p > 0.04 && p < 0.96) scrollTo({top: dir > 0 ? max : 0, behavior: 'smooth'});
+    if (abFocus()) return;
+    const [, M, A] = stops(), y = scrollY, d = (A - M) * 0.04;
+    if (y > M * 0.04 && y < M * 0.96) scrollTo({top: dir > 0 ? M : 0, behavior: 'smooth'});
+    else if (y > M + d && y < A - d) scrollTo({top: dir > 0 ? A : M, behavior: 'smooth'});
   }, 140);
 }, {passive: true});
 
@@ -562,8 +678,9 @@ addEventListener('scroll', () => {
 let glideRaf = 0;
 function glide(down) {
   if (glideRaf) return;
-  const max = track.offsetHeight - innerHeight, from = scrollY, to = down ? max : 0;
-  if (Math.abs(to - from) < 2) return;
+  const s = stops(), from = scrollY;
+  const to = down ? s.find((v) => v > from + 2) : [...s].reverse().find((v) => v < from - 2);
+  if (to === undefined) return;
   const t0 = performance.now(), dur = 1400;
   const ease = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
   const step = (now) => {
@@ -574,35 +691,53 @@ function glide(down) {
   glideRaf = requestAnimationFrame(step);
 }
 const roomOpen = () => !room.classList.contains('off');
+const atAbout = () => qT > 0.98;
+const abCanDown = () => abIn.scrollTop + abIn.clientHeight < abIn.scrollHeight - 1;
+let abLast = 0;
+abIn.addEventListener('scroll', () => { abLast = Date.now(); }, {passive: true});
 addEventListener('wheel', (e) => {
   if (roomOpen() || e.ctrlKey) return;
   if (e.target.closest && e.target.closest('.disks') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (atAbout() && e.target.closest && e.target.closest('#about')) {
+    // on laisse défiler le contenu de la page À propos ; arrivé en haut, un nouveau geste ramène aux disquettes
+    if (e.deltaY > 0 && abCanDown()) return;
+    if (e.deltaY < 0 && abIn.scrollTop > 0) return;
+    if (Date.now() - abLast < 350) { e.preventDefault(); return; }
+  }
   e.preventDefault();
   if (Math.abs(e.deltaY) < 2) return;
-  const p = progress();
-  if (e.deltaY > 0 && p < 0.99) glide(true);
-  else if (e.deltaY < 0 && p > 0.01) glide(false);
+  glide(e.deltaY > 0);
 }, {passive: false});
-let ty0 = null, tx0 = 0;
-addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; }, {passive: true});
+let ty0 = null, tx0 = 0, abNative = false;
+addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; abNative = false; }, {passive: true});
 addEventListener('touchmove', (e) => {
-  if (roomOpen() || ty0 === null) return;
+  if (roomOpen() || ty0 === null || abNative) return;
   const dy = ty0 - e.touches[0].clientY, dx = tx0 - e.touches[0].clientX;
   if (Math.abs(dx) > Math.abs(dy)) return;           // glissement horizontal : carrousel des disquettes
+  if (atAbout() && e.target.closest && e.target.closest('#about')) {
+    if ((dy > 0 && abCanDown()) || (dy < 0 && abIn.scrollTop > 0)) { abNative = true; return; }
+    if (Date.now() - abLast < 350) { e.preventDefault(); return; }
+  }
   e.preventDefault();
   if (Math.abs(dy) < 14) return;
-  const p = progress();
-  if (dy > 0 && p < 0.99) glide(true);
-  else if (dy < 0 && p > 0.01) glide(false);
+  glide(dy > 0);
   ty0 = null;
 }, {passive: false});
 addEventListener('keydown', (e) => {
-  if (roomOpen()) return;
+  if (roomOpen() || (e.target.closest && e.target.closest('input, textarea, select, button, a'))) return;
+  if (atAbout()) {                                   // sur À propos, les touches font défiler le texte d'abord
+    const dn = ['ArrowDown', 'PageDown', ' '].includes(e.key), up = ['ArrowUp', 'PageUp'].includes(e.key);
+    const step = e.key.startsWith('Arrow') ? 80 : abIn.clientHeight * 0.85;
+    if (dn) { e.preventDefault(); if (abCanDown()) abIn.scrollBy({top: step, behavior: 'smooth'}); return; }
+    if (up && abIn.scrollTop > 0) { e.preventDefault(); abIn.scrollBy({top: -step, behavior: 'smooth'}); return; }
+  }
   if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); glide(true); }
   else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); glide(false); }
 });
 const goMenu = (smooth) => scrollTo({top: track.offsetHeight - innerHeight, behavior: smooth ? 'smooth' : 'instant'});
 hint.addEventListener('click', (e) => { e.preventDefault(); glide(true); });
+ahint.addEventListener('click', (e) => { e.preventDefault(); glide(true); });
+$('#abBack').addEventListener('click', () => { abIn.scrollTop = 0; glide(false); });
 
 // ---------- Ouverture d'une disquette : la disquette s'agrandit et devient l'interface ----------
 const fill = (d, i) => `background:linear-gradient(${(i * 67) % 360}deg,${d.hues[i % 4]},${d.hues[(i + 2) % 4]})`;
@@ -676,8 +811,8 @@ function ensureMenu() {
   document.body.classList.remove('lock');
   const max = track.offsetHeight - innerHeight;
   scrollTo({top: max, behavior: 'instant'});
-  target = cur = 1;
-  render(1);
+  target = cur = 1; qT = qC = 0;
+  render(1); renderAbout(0);
   requestAnimationFrame(() => { if (scrollY < max - 2) scrollTo({top: max, behavior: 'instant'}); target = cur = 1; render(1); });
 }
 async function close() {
@@ -885,7 +1020,7 @@ let unlocked = false, vol = 0, actx = null, gainNode = null;
 const FADE_IN = 2.5;
 music.addEventListener('ended', () => { music.currentTime = FADE_IN; music.play().catch(() => {}); });
 const startFromTop = () => { try { music.currentTime = 0; } catch (e) {} return music.play().catch(() => {}); };
-const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.45, 1) : 0;
+const level = () => (room.classList.contains('off') && !document.hidden) ? seg(cur, 0.45, 1) * (1 - 0.6 * qC) : 0;
 function unlock() {
   if (unlocked) return;
   music.muted = true;
@@ -916,6 +1051,45 @@ setInterval(() => {
     else if (L < 0.3 && !music.paused) music.pause();
   }
 }, 50);
+
+// ---------- Formulaire de contact (Web3Forms : le message arrive par e-mail) ----------
+{
+  const form = $('#abForm'), st = $('#abSt'), btn = $('#abSend'), bar = form.querySelector('.ab-bar i');
+  const KEY = 'da4121d9-29b3-4400-8393-1af01770c4ea';
+  const say = (t, cls) => { st.className = 'ab-st' + (cls ? ' ' + cls : ''); st.innerHTML = t; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    if (fd.get('botcheck')) return;
+    const name = String(fd.get('name') || '').trim(), email = String(fd.get('email') || '').trim();
+    const message = String(fd.get('message') || '').trim(), projet = String(fd.get('projet') || '');
+    const miss = !name ? 'name' : !email ? 'email' : !message ? 'message' : '';
+    if (miss) { say('NOM, E-MAIL ET MESSAGE REQUIS<b class="cur">_</b>', 'err'); form.elements[miss].focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('ADRESSE E-MAIL INVALIDE<b class="cur">_</b>', 'err'); form.elements.email.focus(); return; }
+    btn.disabled = true; btn.firstChild.textContent = 'ENREGISTREMENT';
+    form.classList.remove('done'); form.classList.add('busy');
+    bar.style.width = '0'; requestAnimationFrame(() => { bar.style.width = '70%'; });
+    say('ÉCRITURE SUR LA DISQUETTE…');
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({access_key: KEY, subject: `Portfolio · ${projet || 'Message'} · ${name}`, from_name: 'Portfolio VIVARES Yonel', name, email, 'type de projet': projet || 'Non précisé', message}),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error(j.message || 'refus');
+      bar.style.width = '100%';
+      form.classList.add('done');
+      form.reset();
+      haptic();
+      say('MESSAGE ENREGISTRÉ<b class="cur">_</b> Réponse très vite.', 'ok');
+    } catch (err) {
+      bar.style.width = '0';
+      say('ÉCHEC DE L\'ENVOI<b class="cur">_</b> Réessayer, ou écrire sur Instagram.', 'err');
+    }
+    form.classList.remove('busy');
+    btn.disabled = false; btn.firstChild.textContent = 'ENVOYER';
+  });
+}
 
 // ---------- Mini showreel en fond de l'accueil ----------
 {
