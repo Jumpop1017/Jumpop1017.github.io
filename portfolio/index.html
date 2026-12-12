@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1935</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1950</span>
 </section>
 
 <style>
@@ -429,30 +429,35 @@ function stickers(d, k) {
 }
 function disk(d, k) {
   // nouveau design (maquette de Yonel) : coque sombre, rebord clair, corps gris en creux, écran noir, grille, « Electronics »
-  const grille = Array.from({length: 21}, (_, i) => `<rect x="258" y="${156 + i * 7}" width="54" height="3.4" fill="#1b1b1b"/><rect x="${i % 2 ? 288 : 280}" y="${156 + i * 7}" width="${i % 2 ? 6 : 10}" height="3.4" fill="#2f2f2f"/>`).join('');
+  // grille : 17 barres de 4 px tous les 9 px, du bord de la zone sombre jusqu'au bord de la coque ; partie droite avec un filet clair
+  const grille = Array.from({length: 17}, (_, i) => { const y = 157 + i * 9;
+    return `<rect x="258" y="${y}" width="56" height="4" fill="#272727"/><rect x="259" y="${y + 1}" width="55" height="2" fill="#1e1e1e"/><rect x="287" y="${y + 1}" width="27" height="1" fill="#282828"/><rect x="287" y="${y + 2}" width="27" height="1" fill="#474747"/>`; }).join('');
   const depth = 30, n = 15;
   const edges = Array.from({length: n}, (_, i) => {
     const v = Math.round(52 - i / (n - 1) * 30);
     return `<span class="edge" style="--z:${-(i + 1) * depth / n}px;--c:rgb(${v},${v},${v})"></span>`;
   }).reverse().join('');
-  // contour en L, rentré de t px : rebord clair (8) puis corps gris (17)
-  const L = (t) => { const R = 40 - t * 0.6, a = t, b = 312 - t, yT = 134 - t, xN = 204 - t, yB = 356 - t;
-    return `M${a + R} ${a}H${b - R}Q${b} ${a} ${b} ${a + R}V${yT - 22}Q${b} ${yT} ${b - 22} ${yT}H${xN + 48}Q${xN} ${yT + 2} ${xN} ${yT + 62}V${yB - R}Q${xN} ${yB} ${xN - R} ${yB}H${a + R}Q${a} ${yB} ${a} ${yB - R}V${a + R}Q${a} ${a} ${a + R} ${a}Z`; };
-  const B = L(17);
+  // contour en L relevé sur la maquette : rebord (a=8) puis corps (a=17)
+  const Lp = (a, b, yT, xN, yB, R, rc, k) => `M${a + R} ${a}H${b - R}Q${b} ${a} ${b} ${a + R}V${yT - rc}Q${b} ${yT} ${b - rc} ${yT}H${xN + k}Q${xN} ${yT} ${xN} ${yT + k}V${yB - R}Q${xN} ${yB} ${xN - R} ${yB}H${a + R}Q${a} ${yB} ${a} ${yB - R}V${a + R}Q${a} ${a} ${a + R} ${a}Z`;
+  const RIM = Lp(8, 304, 145, 203, 347, 33, 22, 60), B = Lp(17, 295, 132, 189, 338, 25, 15, 62);
   const id = 'dk' + k;
   return `<div class="rise"><button class="disk" type="button" data-id="${d.id}" aria-label="Ouvrir ${d.label}">
 <span class="halo"></span><span class="shadow"></span><span class="float" style="--d:${-k * 1.7}s"><span class="obj">${edges}<span class="face">
 <svg viewBox="0 0 312 356" aria-hidden="true">
-<defs><linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#2f2f2f"/></linearGradient>
-<clipPath id="${id}c"><path d="${B}"/></clipPath><filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+<defs><linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#363636"/><stop offset="1" stop-color="#303030"/></linearGradient>
+<clipPath id="${id}c"><path d="${B}"/></clipPath><filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
 <filter id="${id}s" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
 <rect width="312" height="356" rx="40" fill="url(#${id}o)"/>
-<path d="${L(8)}" fill="#777"/>
+<rect x="1" y="1" width="310" height="354" rx="39" fill="none" stroke="#3d3d3d" stroke-width="2"/>
+<rect x="50" y="0.6" width="30" height="1.2" rx=".6" fill="#585858"/>
+<rect x="8" y="8" width="296" height="340" rx="33" fill="#414141"/>
+<path d="${RIM}" fill="#777"/>
 <path d="${B}" fill="#8e8e8e"/>
-<g clip-path="url(#${id}c)"><path d="${B}" fill="none" stroke="#6e6e6e" stroke-width="10" filter="url(#${id}b)"/></g>
+<g clip-path="url(#${id}c)"><path d="${B}" fill="none" stroke="#7a7a7a" stroke-width="9" filter="url(#${id}b)"/><path d="${B}" fill="none" stroke="#6a6a6a" stroke-width="14" transform="translate(0 -6)" filter="url(#${id}b)" opacity=".7"/></g>
+<path d="M57 18.6H255" stroke="#9c9c9c" stroke-width="1" opacity=".7"/>
 ${grille}
-<text x="248" y="334" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="11.5" fill="#5e5e5e">Electronics</text>
-<rect x="92" y="351" width="132" height="3" rx="1.5" fill="#222"/>
+<text x="249" y="332" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#5c5c5c">Electronics</text>
+<rect x="92" y="351.5" width="133" height="4.5" rx="2" fill="#232323"/>
 <g class="slide"><rect x="32" y="30" width="248" height="92" rx="13" fill="#000" opacity=".5" filter="url(#${id}s)"/><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
 <text class="lbl" x="156" y="94" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="62">${d.label}</text></g>
 <circle cx="43" cy="146" r="11" fill="#2c2c2c"/><circle cx="43" cy="173" r="11" fill="#2c2c2c"/>
