@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0716</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0724</span>
 </section>
 
 <style>
@@ -235,26 +235,26 @@ const NAME = ['VIVARES', 'YONEL'];
 const DISKS = [
   {id: 'video', label: 'VIDEO', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
   {id: 'image', label: 'IMAGE', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
-  {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp', 'media/karayib-poster.webp', 'media/dispofinal-poster.webp', 'media/teaserv3-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/annonces-poster.webp']},
+  {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
 const ITEMS = {
   video: [['CLIP_ARTISTE', '2026', 'Réalisation · Montage'], ['COURT_METRAGE', '2025', 'Cadrage · Montage'], ['PUB_MARQUE', '2025', 'Montage · Étalonnage'], ['DOCUMENTAIRE', '2024', 'Réalisation'], ['AFTERMOVIE', '2024', 'Cadrage · Montage'], ['SHOWREEL', '2026', 'Montage']],
   image: [['PORTRAIT_01', '2026', 'Photo'], ['RUE_PARIS', '2025', 'Photo'], ['MARTINIQUE', '2025', 'Photo'], ['STUDIO', '2024', 'Photo'], ['CONCERT', '2024', 'Photo'], ['NUIT', '2026', 'Photo'], ['MATIERE', '2025', 'Photo'], ['METRO', '2024', 'Photo']],
-  // vrais projets (depuis le dossier Google Drive Portfolio/Projet) : [titre, année, type, média]
+  // vrais projets (dossier Google Drive Portfolio/Projet), du plus ancien au plus récent : [titre, année, type, média]
   projet: [
+    ['TLS', '2021', 'Annonce', {src: 'media/annonces', w: 360, h: 450, dur: 20}],
+    ['KONOHA_2', '2022', 'Annonce', {src: 'media/konoha', w: 360, h: 640, dur: 15}],
+    ['MAGNUM', '2022', 'Annonce', {src: 'media/magnum', w: 360, h: 640, dur: 15}],
+    ['AMBRE', '2023', 'Teaser', {src: 'media/ambre', w: 360, h: 640, dur: 20}],
+    ['MATINIK', '2023', 'Teaser', {src: 'media/rvn', w: 360, h: 640, dur: 26}],
+    ['WINTER_LOVE', '2024', 'Teaser', {src: 'media/teaserv3', w: 360, h: 640, dur: 22}],
+    ['WINTER_LOVE', '2024', 'Dispo', {src: 'media/dispofinal', w: 360, h: 640, dur: 23}],
+    ['KARAYIB', '2025', 'Teaser', {src: 'media/karayib', w: 360, h: 640, dur: 15}],
     ['MENELIK', '2026', 'Dispo', {src: 'media/menelik', w: 360, h: 640, dur: 19}],
     ['LA_MENTALE', '2026', 'Reste fort', {src: 'media/restefort', w: 360, h: 640, dur: 15}],
     ['SENBYOZ', '2026', 'Tracklist', {src: 'media/tracklist', w: 360, h: 640, dur: 20}],
-    ['KARAYIB', '2025', 'Teaser', {src: 'media/karayib', w: 360, h: 640, dur: 15}],
-    ['WINTER_LOVE', '2024', 'Dispo', {src: 'media/dispofinal', w: 360, h: 640, dur: 23}],
-    ['WINTER_LOVE', '2024', 'Teaser', {src: 'media/teaserv3', w: 360, h: 640, dur: 22}],
-    ['AMBRE', '2023', 'Teaser', {src: 'media/ambre', w: 360, h: 640, dur: 20}],
-    ['MATINIK', '2023', 'Teaser', {src: 'media/rvn', w: 360, h: 640, dur: 26}],
-    ['KONOHA_2', '2022', 'Annonce', {src: 'media/konoha', w: 360, h: 640, dur: 15}],
-    ['MAGNUM', '2022', 'Annonce', {src: 'media/magnum', w: 360, h: 640, dur: 15}],
-    ['TLS', '2021', 'Annonce', {src: 'media/annonces', w: 360, h: 450, dur: 20}],
   ],
 };
 const $ = (s) => document.querySelector(s);
