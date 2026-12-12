@@ -48,7 +48,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .flag b:first-child{background:#680D0D}.flag b:last-child{background:#003C04;animation-delay:1.45s}
 @property --peek{syntax:'<length>';inherits:true;initial-value:0px}
 #intro h1{position:relative}
-#intro h1.nudge{animation:peekBig 1.8s ease-in-out 1}
 @keyframes peekBig{0%,100%{--peek:0px}40%,60%{--peek:.42em}}
 #intro h1>span{will-change:transform,opacity,filter;position:relative}
 #intro h1>span::after{content:attr(data-w);position:absolute;left:0;top:0;z-index:-1;color:transparent;text-shadow:0 0 .06em rgba(128,175,130,.6),0 0 .18em rgba(128,175,130,.25);pointer-events:none;opacity:0;animation:pulse 3.6s 1.6s ease-in-out infinite}
@@ -138,7 +137,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0815</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0817</span>
 </section>
 
 <style>
@@ -939,9 +938,7 @@ setInterval(() => {
   function nudge() {
     if (nudged || scrollY > 10 || !room.classList.contains('off')) return;
     nudged = true;
-    h1.classList.add('nudge');
     $('#stage').animate([{transform: 'none'}, {transform: 'translateY(-18px)', offset: .45}, {transform: 'translateY(3px)', offset: .75}, {transform: 'none'}], {duration: 1400, easing: 'ease-in-out'});
-    setTimeout(() => h1.classList.remove('nudge'), 1900);
   }
   ['pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'].forEach((ev) => addEventListener(ev, arm, {passive: true}));
   setTimeout(arm, 2600);
