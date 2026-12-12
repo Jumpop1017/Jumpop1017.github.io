@@ -49,7 +49,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @property --peek{syntax:'<length>';inherits:true;initial-value:0px}
 #intro h1{position:relative}
 @keyframes peekBig{0%,100%{--peek:0px}40%,60%{--peek:.42em}}
-#intro h1>span{will-change:transform,opacity,filter;position:relative}
+#intro h1>span{will-change:transform,opacity;position:relative}
+#intro h1.moving>span::after{display:none}
 #intro h1>span::after{content:attr(data-w);position:absolute;left:0;top:0;z-index:-1;color:transparent;text-shadow:0 0 .06em rgba(128,175,130,.6),0 0 .18em rgba(128,175,130,.25);pointer-events:none;opacity:0;animation:pulse 3.6s 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.1}50%{opacity:.65}}
 @keyframes wipe{to{transform:none}}
@@ -144,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0905</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1040</span>
 </section>
 
 <style>
@@ -559,7 +560,7 @@ const inOut = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
 const dustEl = $('#dust'), reelEl = $('#reel');
 const sub = $('#sub'), flag = $('#flag'), hint = $('#hint'), cap = $('#cap'), sample = $('#sample');
-const ahint = $('#ahint'), menuEl = $('#menu'), aboutEl = $('#about'), abIn = $('#abIn');
+const h1El = $('#intro h1'), ahint = $('#ahint'), menuEl = $('#menu'), aboutEl = $('#about'), abIn = $('#abIn');
 // Trois arrêts : accueil, disquettes, À propos
 function stops() {
   const M = track.offsetHeight - innerHeight, A = document.documentElement.scrollHeight - innerHeight;
@@ -603,13 +604,14 @@ function render(p) {
       ? `translate(${side * a * 70}vw, calc(${side} * var(--peek))) scale(${1 + a * 3})`
       : `translateX(calc(${side * a * 70}vw + ${side} * var(--peek))) scale(${1 + a * 3})`;
     el.style.opacity = 1 - seg(p, 0.25, 0.5);
-    el.style.filter = `blur(${a * 10}px)`;
   });
   // Sous-titre et drapeau ne bougent pas : ils s'effacent simplement
   const f = 1 - seg(p, 0.05, 0.25);
   sub.style.opacity = flag.style.opacity = f < 1 ? f : '';
   hint.style.visibility = p > 0.02 ? 'hidden' : '';
   reelEl.style.opacity = (0.26 * (1 - seg(p, 0, 0.35))).toFixed(3);
+  reelEl.style.visibility = p > 0.35 ? 'hidden' : '';
+  h1El.classList.toggle('moving', p > 0.002);
   dustEl.style.opacity = (1 - seg(p, 0.05, 0.4)) * 0.85;
   dustEl.style.visibility = p > 0.4 ? 'hidden' : '';
 
@@ -650,7 +652,7 @@ function tick() {
   raf = cur !== target || qC !== qT ? requestAnimationFrame(tick) : 0;
 }
 // Pendant la saisie dans le formulaire, le clavier du téléphone peut faire bouger la page : on reste sur À propos
-function kick() { const f = abFocus(); target = f ? 1 : progress(); qT = f ? 1 : aboutProgress(); if (!raf) raf = requestAnimationFrame(tick); }
+function kick() { if (glideRaf) return; const f = abFocus(); target = f ? 1 : progress(); qT = f ? 1 : aboutProgress(); if (!raf) raf = requestAnimationFrame(tick); }
 addEventListener('scroll', kick, {passive: true});
 addEventListener('resize', () => { render(cur); renderAbout(qC); });
 
@@ -665,7 +667,7 @@ addEventListener('scroll', () => {
   lastY = scrollY;
   clearTimeout(idle);
   idle = setTimeout(() => {
-    if (window.__noSnap || touching || Date.now() - lastWheel > 600 || !room.classList.contains('off')) return;
+    if (glideRaf || window.__noSnap || touching || Date.now() - lastWheel > 600 || !room.classList.contains('off')) return;
     if (abFocus()) return;
     const [, M, A] = stops(), y = scrollY, d = (A - M) * 0.04;
     if (y > M * 0.04 && y < M * 0.96) scrollTo({top: dir > 0 ? M : 0, behavior: 'smooth'});
@@ -675,18 +677,29 @@ addEventListener('scroll', () => {
 
 // ---------- Un seul geste suffit : molette ou doigt lancent toute la transition d'un coup ----------
 // (la barre de scroll, elle, continue de piloter l'animation à la main)
-let glideRaf = 0;
+let glideRaf = 0, gLock = false, lastWheelT = 0;
+const pOf = (y) => { const [, M] = stops(); return M > 0 ? clamp(y / M) : 0; };
+const qOf = (y) => { const [, M, A] = stops(); return A - M > 1 ? clamp((y - M) / (A - M)) : 0; };
 function glide(down) {
   if (glideRaf) return;
   const s = stops(), from = scrollY;
   const to = down ? s.find((v) => v > from + 2) : [...s].reverse().find((v) => v < from - 2);
   if (to === undefined) return;
-  const t0 = performance.now(), dur = 1400;
-  const ease = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  // l'image suit directement le geste : pas de double lissage, départ immédiat, arrivée douce
+  if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  gLock = true;
+  const homeLeg = Math.min(from, to) < s[1] - 2;
+  const t0 = performance.now(), dur = homeLeg ? 1050 : 820;
+  const ease = (t) => 1 - (1 - t) ** 3;
+  const p0 = cur, q0 = qC, p1 = pOf(to), q1 = qOf(to);
   const step = (now) => {
-    const t = Math.min(1, (now - t0) / dur);
-    scrollTo({top: from + (to - from) * ease(t), behavior: 'instant'});
-    glideRaf = t < 1 ? requestAnimationFrame(step) : 0;
+    const t = Math.min(1, (now - t0) / dur), e = ease(t);
+    target = cur = p0 + (p1 - p0) * e;
+    qT = qC = q0 + (q1 - q0) * e;
+    render(cur); renderAbout(qC);
+    scrollTo({top: from + (to - from) * e, behavior: 'instant'});
+    if (t < 1) glideRaf = requestAnimationFrame(step);
+    else { glideRaf = 0; target = cur = p1; qT = qC = q1; }
   };
   glideRaf = requestAnimationFrame(step);
 }
@@ -705,7 +718,10 @@ addEventListener('wheel', (e) => {
     if (Date.now() - abLast < 350) { e.preventDefault(); return; }
   }
   e.preventDefault();
-  if (Math.abs(e.deltaY) < 2) return;
+  const now = performance.now(), gap = now - lastWheelT;
+  lastWheelT = now;
+  if (gLock) { if (glideRaf || gap < 250) return; gLock = false; }
+  if (Math.abs(e.deltaY) < 1) return;
   glide(e.deltaY > 0);
 }, {passive: false});
 let ty0 = null, tx0 = 0, abNative = false;
@@ -719,7 +735,7 @@ addEventListener('touchmove', (e) => {
     if (Date.now() - abLast < 350) { e.preventDefault(); return; }
   }
   e.preventDefault();
-  if (Math.abs(dy) < 14) return;
+  if (Math.abs(dy) < 8) return;
   glide(dy > 0);
   ty0 = null;
 }, {passive: false});
