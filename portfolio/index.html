@@ -87,8 +87,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .disk:focus-visible .face{outline:2px solid var(--green);outline-offset:8px}
 @keyframes bob{50%{transform:translateY(-8px) rotateZ(.6deg)}}
 .cap{position:absolute;bottom:32px;left:0;right:0;margin:0;text-align:center;font:500 13px 'IBM Plex Mono',monospace;color:#7d8c7e;transition:opacity .4s}
+.tag{position:absolute;left:0;right:0;bottom:84px;margin:0 auto;max-width:min(88vw,560px);padding:0 16px;text-align:center;font:500 14px/1.45 'IBM Plex Mono',monospace;color:#B9E3BB;min-height:2.9em;pointer-events:none}
+.tag.swap{animation:dIn .7s var(--ease) both}
 .dots{display:none}
 @media (max-width:700px){
+.tag{bottom:114px;font-size:13px}
 .disks{width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;justify-content:flex-start;gap:10vw;padding:90px 19vw 70px}
 .disks::-webkit-scrollbar{display:none}
 .disks.wait{scroll-snap-type:none}
@@ -117,7 +120,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0724</span>
+<p class="tag" id="tag" aria-live="polite"></p>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0727</span>
 </section>
 
 <style>
@@ -233,9 +237,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 const NAME = ['VIVARES', 'YONEL'];
 // Remplace "previews" par les liens de tes miniatures (Cloudinary, Vimeo...) quand tu les auras.
 const DISKS = [
-  {id: 'video', label: 'VIDEO', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
-  {id: 'image', label: 'IMAGE', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
-  {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
+  {id: 'video', label: 'VIDEO', tag: 'Clips, courts-métrages et pubs, du cadrage au montage final.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
+  {id: 'image', label: 'IMAGE', tag: 'Photo et graphisme : capter une lumière, une matière, un instant.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
+  {id: 'projet', label: 'PROJET', tag: 'Je crée des univers propres à chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
@@ -419,6 +423,10 @@ hover = (id) => {
   baseHover(id);
   lastHot = id;
   dotsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+  // petit message propre à chaque disquette
+  const tg = $('#tag'), d = DISKS.find((x) => x.id === id);
+  const txt = d ? d.tag : '';
+  if (tg.textContent !== txt) { tg.textContent = txt; tg.classList.remove('swap'); void tg.offsetWidth; if (txt) tg.classList.add('swap'); }
 };
 
 // ---------- Transition au scroll : on traverse le nom, les disquettes arrivent du fond ----------
