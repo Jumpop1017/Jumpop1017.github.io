@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1145</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1150</span>
 </section>
 
 <style>
@@ -444,6 +444,7 @@ $('#disks').innerHTML = DISKS.map(disk).join('');
 $('#bg').innerHTML = DISKS.map(layer).join('');
 const disksEl = $('#disks');
 const rises = [...document.querySelectorAll('.rise')];
+const tagEl = $('#tag');
 const bgEl = $('#bg'), layers = [...document.querySelectorAll('.layer')];
 
 // ---------- Survol des disquettes ----------
@@ -583,13 +584,13 @@ function renderAbout(q) {
   if (a !== away) {
     away = a;
     menuEl.classList.toggle('away', a);
-    if (a) hover(null);
-    else if (ready && mobile.matches) hover(centerDisk());
+    if (a) { if (!mobile.matches) hover(null); }
+    else if (ready && mobile.matches) { const c = centerDisk(); if (c !== lastHot) hover(c); }
   }
 }
 let target = 0, cur = 0, raf = 0, ready = false;
 // la disquette au centre arrive en premier (sur téléphone : celle qu'on regardait en dernier)
-let memo = 'image';
+let memo = 'image', resetT = 0;
 function arrivalOrder() {
   const ci = mobile.matches ? Math.max(0, rises.findIndex((el) => el.firstElementChild.dataset.id === memo)) : 1;
   return {ci, order: [ci, ...[0, 1, 2].filter((i) => i !== ci).sort((a, b) => Math.abs(a - ci) - Math.abs(b - ci))]};
@@ -622,7 +623,13 @@ function render(p) {
   dustEl.style.visibility = p > 0.4 ? 'hidden' : '';
 
   // De retour sur l'accueil (disquettes invisibles), on replace le carrousel sur IMAGE en coulisses
-  if (p < 0.2 && memo !== 'image') { memo = 'image'; if (mobile.matches) centerOn('image', true); }
+  // Revenu sur l'accueil (disquettes invisibles, mouvement terminé) : on prépare IMAGE au centre, en coulisses
+  if (p === 0 && memo !== 'image' && !resetT) resetT = setTimeout(() => {
+    resetT = 0;
+    if (cur !== 0 || memo === 'image') return;
+    memo = 'image';
+    if (mobile.matches) { centerOn('image', true); hover('image'); }
+  }, 150);
   // 2. Les disquettes arrivent du fond en tournant sur elles-mêmes
   const {ci, order} = arrivalOrder();
   order.forEach((i, k) => {
@@ -649,17 +656,20 @@ function render(p) {
   const done = p > 0.9;
   if (done !== ready) {
     ready = done;
-    if (done && mobile.matches) centerOn(memo, true);   // déjà en place : aucun saut
     disksEl.classList.toggle('wait', !done);
-    if (!done) hover(null);
+    // Sur téléphone, la disquette du centre est « active » en permanence (préparée dès l'accueil, quand elle est
+    // invisible) : rien ne change d'un coup à l'arrivée, donc ni gel ni saut.
+    if (!done) { if (!mobile.matches) hover(null); }
     else if (mobile.matches) {
-      hover(centerDisk());
+      const c = centerDisk();
+      if (c !== lastHot) hover(c);
       // le fond est déjà à sa valeur finale : on rend la main aux classes sans changement visible
       layers.forEach((el) => { el.style.opacity = ''; });
       requestAnimationFrame(() => bgEl.classList.remove('arrive'));
     }
   }
   dotsEl.style.opacity = z;
+  tagEl.style.opacity = z;
 }
 
 function tick() {
@@ -1159,7 +1169,7 @@ render(0);
 if (mobile.matches) centerOn('image', true);
 addEventListener('resize', () => { if (mobile.matches) centerOn(memo, true); });
 // dès le chargement, le carrousel est déjà placé sur la bonne disquette (pas de recentrage à l'arrivée)
-requestAnimationFrame(() => { if (mobile.matches) centerOn(memo, true); });
+requestAnimationFrame(() => { if (mobile.matches) { centerOn(memo, true); hover(memo); } });
 document.fonts && document.fonts.ready.then(() => { if (mobile.matches && !ready) centerOn(memo, true); });
 document.fonts && document.fonts.ready.then(() => render(cur));
 const h = location.hash.slice(1);
