@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1625</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1700</span>
 </section>
 
 <style>
@@ -311,6 +311,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .detail span{display:block;margin-top:4px;font:400 14px 'IBM Plex Mono',monospace;color:#9a9a9a}
 .detail i{display:block;margin-top:4px;font:500 13px 'IBM Plex Mono',monospace;font-style:normal;color:#80AF82}
 .detail i:empty{display:none}
+.detail small{display:block;margin-top:3px;font:400 12px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#8a948b}
+.detail small:empty{display:none}
 .detail.swap i{animation:dIn .6s .1s var(--ease) both}
 .detail em{display:block;margin-top:6px;font:500 13px 'IBM Plex Mono',monospace;font-style:normal;color:#6d8a6e}
 .detail.swap b{animation:dIn .6s var(--ease) both}
@@ -322,7 +324,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <section id="room" class="off" aria-label="Contenu">
 <header class="drive"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
 <div class="carousel" id="carousel"><div class="ringfloat"><div class="ring" id="ring"></div></div></div>
-<div class="detail" id="detail"><b id="dTitle"></b><span id="dMeta"></span><i id="dRole"></i><em id="dCount"></em></div>
+<div class="detail" id="detail"><b id="dTitle"></b><span id="dMeta"></span><i id="dRole"></i><small id="dCam"></small><em id="dCount"></em></div>
 <p class="demo">contenu d'exemple, à remplacer par tes projets</p>
 </section>
 
@@ -348,14 +350,14 @@ const DISKS = [
 const ITEMS = {
   // vraies vidéos (dossier Google Drive Portfolio/Video), extraits de 20 s, du plus ancien au plus récent
   video: [
-    ['DITL', '2021', 'Format court', {src: 'media/v-ditl', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['SNUG', '2023', 'Format court', {src: 'media/v-snug', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['PROMO_RVN', '2023', 'Format court', {src: 'media/v-promo', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['SUNBEAM', '2024', 'Format court', {src: 'media/v-sunbeam', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['TENDO', '2025', 'Format court', {src: 'media/v-tendo', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['AMSTERDAM', '2025', 'Format court', {src: 'media/v-amsterdam', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['ALPHA_NOISY', '2025', 'Format court', {src: 'media/v-alpha', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
-    ['GAGNY_EP2', '2025', 'Format court', {src: 'media/v-gagny', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage'}],
+    ['DITL', '2021', 'Format court', {src: 'media/v-ditl', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Nikon D3300'}],
+    ['SNUG', '2023', 'Format court', {src: 'media/v-snug', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['PROMO_RVN', '2023', 'Format court', {src: 'media/v-promo', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['SUNBEAM', '2024', 'Format court', {src: 'media/v-sunbeam', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['TENDO', '2025', 'Format court', {src: 'media/v-tendo', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['AMSTERDAM', '2025', 'Format court', {src: 'media/v-amsterdam', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['ALPHA_NOISY', '2025', 'Format court', {src: 'media/v-alpha', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['GAGNY_EP2', '2025', 'Format court', {src: 'media/v-gagny', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
   ],
   image: [['PORTRAIT_01', '2026', 'Photo'], ['RUE_PARIS', '2025', 'Photo'], ['MARTINIQUE', '2025', 'Photo'], ['STUDIO', '2024', 'Photo'], ['CONCERT', '2024', 'Photo'], ['NUIT', '2026', 'Photo'], ['MATIERE', '2025', 'Photo'], ['METRO', '2024', 'Photo']],
   // vrais projets (dossier Google Drive Portfolio/Projet), du plus ancien au plus récent : [titre, année, type, média]
@@ -942,6 +944,7 @@ function paintRing() {
     $('#dTitle').textContent = t + (m ? '' : ext(rg.d));
     $('#dMeta').textContent = `${y} · ${r}` + (m ? ` · 0:${String(m.dur).padStart(2, '0')}` : '');
     $('#dRole').textContent = m ? (m.role || 'Réalisation · Montage · Motion design') : '';
+    $('#dCam').textContent = m && m.cam ? 'Filmé au ' + m.cam : '';
     $('#dCount').textContent = `${f + 1} / ${rg.n}`;
     const det = $('#detail'); det.classList.remove('swap'); void det.offsetWidth; det.classList.add('swap');
   }
