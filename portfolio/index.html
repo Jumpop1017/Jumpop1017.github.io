@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .edge{background:var(--c);transform:translateZ(var(--z))}
 .face svg{width:100%;height:100%;display:block}
 .shadow{position:absolute;left:8%;right:8%;bottom:-11%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);transition:transform .7s var(--ease),opacity .7s;transform:translateZ(-60px)}
-.scr{fill:#2b2b2b}
+.scr{fill:#1b1b1b}
 .lbl{fill:#80AF82;transition:fill .4s;white-space:pre}
 .disk.hot .lbl{fill:#B9E3BB}
 .slide{transition:transform .6s var(--ease)}
@@ -148,7 +148,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1825</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1925</span>
 </section>
 
 <style>
@@ -253,11 +253,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ins-disk{position:absolute;transform-origin:0 0;will-change:transform}
 .ins-disk svg{width:100%;height:100%;display:block}
 .ins-disk .stickers{position:absolute;inset:0}
-.ins-drive{position:absolute;left:50%;height:62px;transform:translateX(-50%);background:linear-gradient(#5a5a5a 0 22px,#404040 22px);border-radius:12px 12px 14px 14px;border-bottom:8px solid #2b2b2b;display:flex;align-items:flex-start;justify-content:center;padding-top:9px}
-.ins-drive i{position:absolute;bottom:12px;width:10px;height:10px;border-radius:50%;background:#2b2b2b;left:18px}.ins-drive i+i{left:34px}
-.ins-slot{width:80%;height:6px;border-radius:3px;background:#070707;box-shadow:inset 0 2px 2px rgba(0,0,0,.9),0 1px 0 #6a6a6a;transition:background .2s,box-shadow .2s}
+.ins-drive{position:absolute;left:50%;transform:translateX(-50%);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.ins-drive svg{display:block;width:100%;height:auto}
+.ins-drive .led-on,.ins-drive .slot-on{opacity:0;transition:opacity .18s}
+.ins-drive.lit .led-on,.ins-drive.lit .slot-on{opacity:1}
 .ins-shade{position:absolute;left:50%;bottom:0;height:22px;transform:translateX(-50%);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
-.ins-slot.lit{background:#B9E3BB;box-shadow:0 0 18px 3px rgba(128,175,130,.7)}
 .ins-crt{position:absolute;left:0;right:0;height:3px;margin-top:-1.5px;background:#D8F2D9;box-shadow:0 0 22px 4px rgba(128,175,130,.8);transform:scaleX(0)}
 /* bandeau = corps de disquette */
 .drive{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:clamp(12px,2vw,24px);padding:14px clamp(14px,3vw,32px) 14px clamp(14px,3vw,32px);background:#909090;border-bottom:10px solid #7c7c7c;border-radius:0 0 28px 28px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
@@ -433,22 +433,34 @@ function stickers(d, k) {
   }).join('') + `</span>`;
 }
 function disk(d, k) {
-  const grille = Array.from({length: 21}, (_, i) => `<rect x="258" y="${156 + i * 7}" width="54" height="3" fill="#2a2a2a"/>`).join('');
+  // nouveau design (maquette de Yonel) : coque sombre, rebord clair, corps gris en creux, écran noir, grille, « Electronics »
+  const grille = Array.from({length: 21}, (_, i) => `<rect x="258" y="${156 + i * 7}" width="54" height="3.4" fill="#1b1b1b"/><rect x="${i % 2 ? 288 : 280}" y="${156 + i * 7}" width="${i % 2 ? 6 : 10}" height="3.4" fill="#2f2f2f"/>`).join('');
   const depth = 30, n = 15;
   const edges = Array.from({length: n}, (_, i) => {
-    const v = Math.round(78 - i / (n - 1) * 46);
+    const v = Math.round(52 - i / (n - 1) * 30);
     return `<span class="edge" style="--z:${-(i + 1) * depth / n}px;--c:rgb(${v},${v},${v})"></span>`;
   }).reverse().join('');
+  // contour en L, rentré de t px : rebord clair (8) puis corps gris (17)
+  const L = (t) => { const R = 40 - t * 0.6, a = t, b = 312 - t, yT = 134 - t, xN = 204 - t, yB = 356 - t;
+    return `M${a + R} ${a}H${b - R}Q${b} ${a} ${b} ${a + R}V${yT - 22}Q${b} ${yT} ${b - 22} ${yT}H${xN + 48}Q${xN} ${yT + 2} ${xN} ${yT + 62}V${yB - R}Q${xN} ${yB} ${xN - R} ${yB}H${a + R}Q${a} ${yB} ${a} ${yB - R}V${a + R}Q${a} ${a} ${a + R} ${a}Z`; };
+  const B = L(17);
+  const id = 'dk' + k;
   return `<div class="rise"><button class="disk" type="button" data-id="${d.id}" aria-label="Ouvrir ${d.label}">
 <span class="halo"></span><span class="shadow"></span><span class="float" style="--d:${-k * 1.7}s"><span class="obj">${edges}<span class="face">
 <svg viewBox="0 0 312 356" aria-hidden="true">
-<rect width="312" height="356" rx="40" fill="#404040"/>
-<path d="M40 0H272Q312 0 312 40V112Q312 134 290 134H252Q204 136 204 196V316Q204 356 164 356H40Q0 356 0 316V40Q0 0 40 0Z" fill="#7c7c7c"/>
-<path d="M44 12H268Q300 12 300 44V104Q300 122 282 122H250Q192 124 192 190V310Q192 344 158 344H44Q12 344 12 312V44Q12 12 44 12Z" fill="#909090"/>
+<defs><linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#2f2f2f"/></linearGradient>
+<clipPath id="${id}c"><path d="${B}"/></clipPath><filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="${id}s" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<rect width="312" height="356" rx="40" fill="url(#${id}o)"/>
+<path d="${L(8)}" fill="#777"/>
+<path d="${B}" fill="#8e8e8e"/>
+<g clip-path="url(#${id}c)"><path d="${B}" fill="none" stroke="#6e6e6e" stroke-width="10" filter="url(#${id}b)"/></g>
 ${grille}
-<g class="slide"><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
+<text x="248" y="334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif" font-weight="700" font-size="11.5" fill="#5e5e5e">Electronics</text>
+<rect x="92" y="351" width="132" height="3" rx="1.5" fill="#222"/>
+<g class="slide"><rect x="32" y="30" width="248" height="92" rx="13" fill="#000" opacity=".5" filter="url(#${id}s)"/><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
 <text class="lbl" x="156" y="94" text-anchor="middle" font-family="Schluber, monospace" font-weight="400" font-size="62">${d.label}</text></g>
-<circle cx="42" cy="146" r="11" fill="#333"/><circle cx="42" cy="173" r="11" fill="#333"/>
+<circle cx="43" cy="146" r="11" fill="#2c2c2c"/><circle cx="43" cy="173" r="11" fill="#2c2c2c"/>
 </svg></span><span class="grain"></span>${stickers(d, k)}<span class="dim"></span></span></span></button></div>`;
 }
 
@@ -829,21 +841,45 @@ function open(id, instant) {
 const anim = (el, k, o) => el.animate(k, {fill: 'forwards', ...o}).finished;
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 let busy = false;
+// lecteur de disquette (maquette de Yonel) : fente en haut, LED verte, ▶ ❚❚, grille, logo ELECTRONICS
+const DRIVE_H = 132, DRIVE_SLOT = 22.5;
+const DRIVE = (() => {
+  const lines = Array.from({length: 13}, (_, i) => `<rect x="160" y="${75 + i * 3.6}" width="151" height="1.3" fill="#5c5c5c"/>`).join('');
+  return `<svg viewBox="0 0 793 132" aria-hidden="true"><defs>
+<linearGradient id="drvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#666"/><stop offset=".86" stop-color="#626262"/><stop offset="1" stop-color="#4f4f4f"/></linearGradient>
+<linearGradient id="drvP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".25" stop-color="#c4c4c4"/><stop offset="1" stop-color="#cfcfcf"/></linearGradient>
+<filter id="drvG" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<rect width="793" height="132" rx="24" fill="url(#drvB)"/>
+<rect x="2" y="2" width="789" height="128" rx="22" fill="none" stroke="#555" stroke-width="3"/>
+<path d="M95 0H698V22Q698 29 691 29H102Q95 29 95 22Z" fill="#353535"/>
+<rect x="95" y="17.5" width="603" height="10.5" rx="5.2" fill="#0c0c0c"/>
+<rect class="slot-on" x="95" y="17.5" width="603" height="10.5" rx="5.2" fill="#B9E3BB"/><rect class="slot-on" x="95" y="15" width="603" height="16" rx="8" fill="#80AF82" filter="url(#drvG)"/>
+<circle cx="765" cy="22" r="10.5" fill="#56704a"/>
+<circle class="led-on" cx="765" cy="22" r="16" fill="#a0ff6e" filter="url(#drvG)"/><circle class="led-on" cx="765" cy="22" r="10.5" fill="#a0ff6e"/>
+<rect x="10" y="71" width="773" height="53" rx="11" fill="#575757"/>
+<rect x="12" y="73" width="769" height="49" rx="10" fill="url(#drvP)"/>
+<rect x="17" y="79" width="54" height="34" rx="11" fill="#3a3a3a"/><path d="M36 89L53 96L36 103Z" fill="#d6d6d6"/>
+<rect x="82" y="79" width="54" height="34" rx="11" fill="#3a3a3a"/><rect x="101" y="89" width="5" height="15" rx="1" fill="#d6d6d6"/><rect x="111" y="89" width="5" height="15" rx="1" fill="#d6d6d6"/>
+${lines}
+<g fill="#111"><ellipse cx="744" cy="84" rx="9" ry="2.4"/><ellipse cx="744" cy="89" rx="6" ry="2"/><ellipse cx="744" cy="93.5" rx="3" ry="1.6"/>
+<text x="745" y="113" text-anchor="middle" font-family="Schluber, sans-serif" font-size="17" transform="rotate(4 745 108)">ELECTRONICS</text></g>
+</svg>`;
+})();
 async function insert(src, r) {
   if (busy) return; busy = true;
   const W = innerWidth, H = innerHeight;
   const ov = document.createElement('div');
   ov.className = 'ins';
-  const dw = Math.min(W * 0.78, 440), slotY = H * 0.72;
+  const dw = Math.min(W * 0.92, 600), slotY = H * 0.74, dh = dw * DRIVE_H / 793, sy = dw * DRIVE_SLOT / 793;
   // la fente est centrée sur slotY ; la disquette est coupée pile sur la fente et passe devant la lèvre arrière
   ov.innerHTML = `<div class="ins-bg"></div>
-<div class="ins-drive" style="width:${dw}px;top:${slotY - 12}px"><span class="ins-slot"></span><i></i><i></i></div>
+<div class="ins-drive" style="width:${dw}px;top:${slotY - sy}px">${DRIVE}</div>
 <div class="ins-clip" style="height:${slotY}px"><div class="ins-disk">${src.innerHTML}${(src.parentElement.querySelector('.stickers') || {outerHTML: ''}).outerHTML}</div><div class="ins-shade" style="width:${dw * 0.8}px"></div></div>
 <div class="ins-crt"></div><div class="dust" style="z-index:3"></div>`;
   document.body.appendChild(ov);
-  const bg = ov.querySelector('.ins-bg'), disk = ov.querySelector('.ins-disk'), drive = ov.querySelector('.ins-drive'), slot = ov.querySelector('.ins-slot'), crt = ov.querySelector('.ins-crt');
+  const bg = ov.querySelector('.ins-bg'), disk = ov.querySelector('.ins-disk'), drive = ov.querySelector('.ins-drive'), crt = ov.querySelector('.ins-crt');
   Object.assign(disk.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
-  const tw = dw * 0.74, s = tw / r.width, th = r.height * s;
+  const tw = dw * 0.7, s = tw / r.width, th = r.height * s;
   const tx = W / 2 - tw / 2 - r.left, ty = slotY - th - 26 - r.top;
   // 1. le menu s'efface, le lecteur monte, la disquette se place au-dessus de la fente
   anim(bg, [{opacity: 0}, {opacity: 1}], {duration: 300});
@@ -853,7 +889,7 @@ async function insert(src, r) {
   await anim(disk, [{transform: `translate(${tx}px, ${ty}px) scale(${s})`}, {transform: `translate(${tx}px, ${ty - 8}px) scale(${s})`, offset: 0.25}, {transform: `translate(${tx}px, ${ty + th + 30}px) scale(${s})`}], {duration: 420, easing: 'cubic-bezier(.5,0,.75,0)'});
   // 3. à-coup du lecteur + fente qui s'allume
   anim(drive, [{transform: 'translate(-50%, 0)'}, {transform: 'translate(-50%, 4px)'}, {transform: 'translate(-50%, 0)'}], {duration: 180});
-  slot.classList.add('lit');
+  drive.classList.add('lit');
   haptic();
   await wait(260);
   // 4. allumage cathodique : une ligne verte s'étire, puis s'ouvre sur l'interface
