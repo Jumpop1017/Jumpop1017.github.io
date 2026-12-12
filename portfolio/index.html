@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1040</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1050</span>
 </section>
 
 <style>
@@ -544,6 +544,7 @@ const baseHover = hover;
 hover = (id) => {
   baseHover(id);
   lastHot = id;
+  if (id) memo = id;
   dotsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
   // petit message propre à chaque disquette
   const tg = $('#tag'), d = DISKS.find((x) => x.id === id);
@@ -587,7 +588,12 @@ function renderAbout(q) {
   }
 }
 let target = 0, cur = 0, raf = 0, ready = false;
-const order = [1, 0, 2]; // la disquette du milieu arrive en premier
+// la disquette au centre arrive en premier (sur téléphone : celle qu'on regardait en dernier)
+let memo = 'image';
+function arrivalOrder() {
+  const ci = mobile.matches ? Math.max(0, rises.findIndex((el) => el.firstElementChild.dataset.id === memo)) : 1;
+  return {ci, order: [ci, ...[0, 1, 2].filter((i) => i !== ci).sort((a, b) => Math.abs(a - ci) - Math.abs(b - ci))]};
+}
 
 function progress() {
   const max = track.offsetHeight - innerHeight;
@@ -616,11 +622,12 @@ function render(p) {
   dustEl.style.visibility = p > 0.4 ? 'hidden' : '';
 
   // 2. Les disquettes arrivent du fond en tournant sur elles-mêmes
+  const {ci, order} = arrivalOrder();
   order.forEach((i, k) => {
     const el = rises[i];
     const t = seg(p, 0.22 + k * 0.1, 0.72 + k * 0.1);
     const e = outBack(t), c = outCubic(t);
-    const side = i - 1;
+    const side = Math.max(-1, Math.min(1, i - ci));
     el.style.transform = `translate3d(${(1 - c) * side * -40}vw, ${(1 - c) * -6}vh, ${(1 - c) * -1800}px) rotateY(${(1 - e) * (180 + side * 60)}deg) rotateZ(${(1 - c) * side * 20}deg)`;
     el.style.opacity = t > 0 ? Math.min(1, t * 2.5) : 0;
   });
@@ -634,7 +641,7 @@ function render(p) {
   const done = p > 0.97;
   if (done !== ready) {
     ready = done;
-    if (done && mobile.matches && !lastHot) centerOn('image', true);
+    if (done && mobile.matches) centerOn(memo, true);   // déjà en place : aucun saut
     disksEl.classList.toggle('wait', !done);
     if (!done) hover(null);
     else if (mobile.matches) hover(centerDisk());
@@ -1136,7 +1143,10 @@ setInterval(() => {
 
 render(0);
 if (mobile.matches) centerOn('image', true);
-addEventListener('resize', () => { if (mobile.matches && lastHot) centerOn(lastHot, true); });
+addEventListener('resize', () => { if (mobile.matches) centerOn(memo, true); });
+// dès le chargement, le carrousel est déjà placé sur la bonne disquette (pas de recentrage à l'arrivée)
+requestAnimationFrame(() => { if (mobile.matches) centerOn(memo, true); });
+document.fonts && document.fonts.ready.then(() => { if (mobile.matches && !ready) centerOn(memo, true); });
 document.fonts && document.fonts.ready.then(() => render(cur));
 const h = location.hash.slice(1);
 if (h === 'menu' || DISKS.some((d) => d.id === h)) { goMenu(false); target = cur = progress(); render(cur); }
