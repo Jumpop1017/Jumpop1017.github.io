@@ -6,12 +6,11 @@
 <title>Vivares Yonel — Visual artist</title>
 <meta name="claude:search" content="Portfolio d'un artiste visuel conçu comme un petit système d'exploitation rétro. En faisant défiler l'écran d'accueil, le nom s'efface et le drapeau s'ouvre en fente de lecteur d'où sortent trois disquettes en 3D, Vidéo, Image et Projet, qui s'animent au survol avec un aperçu flou et tournant de leur contenu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@300;400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070707;--green:#80AF82;--red:#AA5252;--ink:#E9EFE9;--ease:cubic-bezier(.16,1,.3,1)}
 
-:root{--mono:Schluber,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro',Inter,system-ui,sans-serif}
-@font-face{font-family:Schluber;src:url(schluber.woff2) format('woff2');font-display:block;size-adjust:125%}
+:root{--mono:'IBM Plex Mono',monospace;--sans:Inter,system-ui,sans-serif}
 @font-face{font-family:Boba;src:url(boba.woff2) format('woff2');font-display:block}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
@@ -44,7 +43,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #intro h1 span{display:inline-block;padding-bottom:.04em}
 #intro h1 i{display:inline-block;font-style:normal;will-change:transform,opacity}
 #intro h1 i b{display:inline-block;font-weight:inherit;transform:translateY(105%);opacity:0;animation:rise 1s var(--ease) forwards}
-#intro p{margin:0;font:400 clamp(18px,2.9vw,42px)/1 var(--sans);color:var(--red);letter-spacing:.02em}
+#intro p{margin:0;font:300 clamp(18px,2.9vw,42px)/1 var(--sans);color:var(--red);letter-spacing:.02em}
 #intro p span{display:inline-block;opacity:0;animation:fade .9s .9s var(--ease) forwards}
 .flag{width:clamp(48px,5.3vw,76px);margin-top:12px;display:grid;opacity:0;animation:fade .8s 1.3s var(--ease) forwards}
 .flag b{height:clamp(12px,1.15vw,16px);transform:scaleX(0);animation:wipe .9s 1.3s var(--ease) forwards}
@@ -148,7 +147,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1930</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1935</span>
 </section>
 
 <style>
@@ -169,13 +168,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ab-k{margin:0 0 10px;font:500 12px var(--mono);letter-spacing:.06em;color:#6d7a6e}
 .ab-k .cur{animation:blink 1s steps(1) infinite}
 .ab-name{margin:0;font:400 clamp(64px,16vw,150px)/.82 Boba,var(--sans);color:var(--green);text-shadow:0 0 .06em rgba(128,175,130,.6),0 0 .18em rgba(128,175,130,.25)}
-.ab-role{margin:12px 0 28px;font:400 14px var(--sans);letter-spacing:.2em;color:var(--red)}
+.ab-role{margin:12px 0 28px;font:300 14px var(--sans);letter-spacing:.2em;color:var(--red)}
 .ab-txt{margin:0 0 18px;font:400 17px/1.65 var(--sans);color:#d6dcd6}
 .ab-cta{margin:0 0 36px;font:500 15px/1.55 var(--mono);color:#B9E3BB}
 .ab-form{position:relative;margin:0 0 22px;padding:22px 20px 20px;border:1px solid #243024;border-radius:14px;background:rgba(14,56,58,.14)}
 .ab-f{display:block;margin:0 0 18px}
 .ab-f>span,.ab-l{display:block;margin:0 0 7px;font:500 12px var(--mono);letter-spacing:.06em;color:var(--green)}
-.ab-f input,.ab-f textarea{display:block;width:100%;padding:12px;border:1px solid #2a352a;border-radius:8px;background:#070707;color:var(--ink);caret-color:var(--green);font:400 16px/1.45 var(--sans);outline:none;resize:vertical;transition:border-color .3s,box-shadow .3s}
+.ab-f input,.ab-f textarea{display:block;width:100%;padding:12px;border:1px solid #2a352a;border-radius:8px;background:#070707;color:var(--ink);caret-color:var(--green);font:400 16px/1.45 var(--mono);outline:none;resize:vertical;transition:border-color .3s,box-shadow .3s}
 .ab-f input:focus,.ab-f textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(128,175,130,.16)}
 .ab-f input::placeholder,.ab-f textarea::placeholder{color:#4a554b}
 .ab-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;border:0}
@@ -201,10 +200,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ab-ig b{display:block;font:600 21px/1.2 var(--sans)}
 .ab-ig .arr{margin-left:auto;font:600 20px var(--sans)}
 .ab-foot{margin:34px 0 0;text-align:center;font:500 11px var(--mono);letter-spacing:.06em;color:#454d46}
-/* formulaire et bouton Instagram en SF Pro */
-.ab-form,.ab-form *,.ab-ig small{font-family:var(--sans)!important}
-.ab-f>span,.ab-l,.ab-form .ab-k{font-weight:600;letter-spacing:.04em}
-.ab-send{font-weight:600;letter-spacing:.1em}
 @media (max-width:700px){.ab-txt{font-size:16px}.ab-form{padding:18px 16px 16px}}
 </style>
 <section id="about" aria-label="À propos">
@@ -456,10 +451,10 @@ function disk(d, k) {
 <path d="${B}" fill="#8e8e8e"/>
 <g clip-path="url(#${id}c)"><path d="${B}" fill="none" stroke="#6e6e6e" stroke-width="10" filter="url(#${id}b)"/></g>
 ${grille}
-<text x="248" y="334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif" font-weight="700" font-size="11.5" fill="#5e5e5e">Electronics</text>
+<text x="248" y="334" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="11.5" fill="#5e5e5e">Electronics</text>
 <rect x="92" y="351" width="132" height="3" rx="1.5" fill="#222"/>
 <g class="slide"><rect x="32" y="30" width="248" height="92" rx="13" fill="#000" opacity=".5" filter="url(#${id}s)"/><rect class="scr" x="32" y="28" width="248" height="92" rx="12"/>
-<text class="lbl" x="156" y="94" text-anchor="middle" font-family="Schluber, monospace" font-weight="400" font-size="62">${d.label}</text></g>
+<text class="lbl" x="156" y="94" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="62">${d.label}</text></g>
 <circle cx="43" cy="146" r="11" fill="#2c2c2c"/><circle cx="43" cy="173" r="11" fill="#2c2c2c"/>
 </svg></span><span class="grain"></span>${stickers(d, k)}<span class="dim"></span></span></span></button></div>`;
 }
