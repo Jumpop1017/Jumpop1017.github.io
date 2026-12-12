@@ -28,9 +28,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bg{pointer-events:none;overflow:clip}
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease)}
 .layer.on{opacity:.8}
-.spin{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;display:grid;grid-template-columns:repeat(6,1fr);gap:2vmax;filter:blur(18px) saturate(1.1);animation:spin 70s linear infinite}
+.spin{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;display:grid;grid-template-columns:repeat(6,1fr);gap:2vmax;filter:blur(7px) saturate(1.1);animation:spin 70s linear infinite}
 .spin div{border-radius:10px;background-size:cover;background-position:center}
-.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,7,7,0) 20%,#070707 92%)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,7,7,.25) 20%,#070707 95%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <div class="bg" id="bg"></div>
@@ -107,7 +107,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#3a423b;transition:background .3s,transform .3s}
 .dots button.lit::after{box-shadow:0 0 10px 2px rgba(128,175,130,.7)}
 .dots button.on::after{background:var(--green);transform:scale(1.3)}
-.spin{width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;grid-template-columns:repeat(4,1fr);filter:blur(12px)}
+.spin{width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;grid-template-columns:repeat(4,1fr);filter:blur(6px)}
 .sample{top:auto!important;bottom:12px;left:0;right:0;text-align:center}
 }
 @keyframes sway{0%,100%{transform:translateZ(30px) rotateX(6deg) rotateY(-14deg)}50%{transform:translateZ(30px) rotateX(2deg) rotateY(10deg)}}
@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0708</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0716</span>
 </section>
 
 <style>
@@ -184,14 +184,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .card{transition:box-shadow .5s var(--ease)}
 .ring.intro .card{animation:cardIn .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 80ms)}
 @keyframes cardIn{from{opacity:0}}
-.ring.tall .card{--cw:min(50vw,330px);left:calc(var(--cw)/-2)}
-.strip{position:absolute;top:0;bottom:0;left:10.9%;right:10.9%;background-size:800% 100%;background-repeat:no-repeat;animation:flip 2s steps(8,jump-none) infinite,jit 3.3s steps(1) infinite;animation-play-state:paused}
-.card.front .strip{animation-play-state:running}
+.ring.tall .card{--cw:min(64vw,400px);left:calc(var(--cw)/-2)}
+#room:has(.ring.tall) .carousel{height:min(72vh,122vw)}
+#room:has(.ring.tall) .detail{padding-bottom:10px;min-height:0}
+#room:has(.ring.tall) .detail b{font-size:17px}
+#room:has(.ring.tall) .detail span,#room:has(.ring.tall) .detail i{font-size:12px;margin-top:2px}
+#room:has(.ring.tall) .detail em{font-size:11px;margin-top:3px}
+.strip{position:absolute;top:0;bottom:0;left:10.9%;right:10.9%;background-size:800% 100%;background-repeat:no-repeat;animation:flip 2s steps(8,jump-none) infinite,jit 3.3s steps(1) infinite;animation-delay:calc(var(--i)*-0.37s),calc(var(--i)*-0.9s)}
 @keyframes flip{from{background-position:0% 0}to{background-position:100% 0}}
 @keyframes jit{0%,100%{transform:none;filter:none}37%{transform:translate(2px,-1px);filter:brightness(1.3)}39%{transform:none;filter:none}71%{transform:translateY(3px);filter:brightness(.75) contrast(1.25)}73%{transform:none;filter:none}}
 .card .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
 .card .play{z-index:2;transition:opacity .3s}
 .card.playing .play{opacity:0}
+.card.playing.muted .play{opacity:1}
 .card .shade{position:absolute;inset:0;background:#070707;pointer-events:none}
 .card .play{position:absolute;left:14px;bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(7,7,7,.65);display:grid;place-items:center}
 .card.front{box-shadow:0 0 0 1px rgba(128,175,130,.7),0 30px 60px rgba(0,0,0,.7)}
@@ -339,6 +344,7 @@ document.querySelectorAll('.disk').forEach((el) => {
       if (mobile.matches) centerOn(el.dataset.id); else hover(el.dataset.id);
       return;
     }
+    unlockVideo(el.dataset.id);
     open(el.dataset.id);
   });
 });
@@ -625,6 +631,7 @@ function ensureMenu() {
 }
 async function close() {
   if (busy) return;
+  stopVideo();
   history.replaceState(null, '', '#menu');
   ensureMenu();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -696,21 +703,49 @@ function paintRing() {
   }
 }
 // lecture de la vraie vidéo quand on touche le média de devant
-let vidEl = null;
-function stopVideo() {
-  if (!vidEl) return;
-  vidEl.pause(); vidEl.closest('.card').classList.remove('playing'); vidEl.remove(); vidEl = null;
+// ---------- Lecteur : la vidéo du média de devant se lance toute seule ----------
+// Un seul élément <video>, "débloqué" pendant le toucher sur la disquette, puis déplacé de carte en carte
+// (sur iPhone, c'est ce qui permet de relancer la lecture sans nouveau geste).
+const vidEl = document.createElement('video');
+vidEl.className = 'vid'; vidEl.playsInline = true; vidEl.loop = true; vidEl.preload = 'auto';
+vidEl.setAttribute('playsinline', ''); vidEl.setAttribute('webkit-playsinline', '');
+let vidCard = null;
+function unlockVideo(id) {
+  const first = (ITEMS[id] || []).find((x) => x[3]);
+  if (!first) return;
+  vidEl.muted = true; vidEl.src = first[3].src + '.mp4';
+  const p = vidEl.play(); if (p && p.then) p.then(() => vidEl.pause()).catch(() => {});
 }
-function toggleVideo(card, m) {
-  if (vidEl && vidEl.closest('.card') === card) { vidEl.paused ? vidEl.play() : vidEl.pause(); card.classList.toggle('playing', !vidEl.paused); return; }
+function stopVideo() {
+  vidEl.pause();
+  if (vidCard) vidCard.classList.remove('playing', 'muted');
+  if (vidEl.parentNode) vidEl.remove();
+  vidCard = null;
+}
+function playFront() {
+  if (room.classList.contains('off') || rg.front < 0) return;
+  const m = rg.list[rg.front][3], card = rg.cards[rg.front];
+  if (!m || vidCard === card) return;
   stopVideo();
-  vidEl = document.createElement('video');
-  vidEl.className = 'vid'; vidEl.src = m.src + '.mp4'; vidEl.playsInline = true; vidEl.setAttribute('playsinline', '');
+  vidCard = card;
+  const src = m.src + '.mp4';
+  if (!vidEl.src.endsWith(src)) vidEl.src = src;
   vidEl.poster = m.src + '-poster.webp';
-  vidEl.addEventListener('ended', stopVideo);
+  try { vidEl.currentTime = 0; } catch (e) {}
   card.insertBefore(vidEl, card.querySelector('.play'));
   card.classList.add('playing');
-  vidEl.play().catch(() => {});
+  vidEl.muted = false;
+  vidEl.play().catch(() => {
+    // le navigateur refuse le son sans geste : on lit en muet, un toucher remet le son
+    vidEl.muted = true; card.classList.add('muted');
+    vidEl.play().catch(() => card.classList.remove('playing'));
+  });
+}
+function toggleVideo(card) {
+  if (vidCard !== card) { playFront(); return; }
+  if (vidEl.muted) { vidEl.muted = false; card.classList.remove('muted'); vidEl.play().catch(() => {}); return; }
+  if (vidEl.paused) { vidEl.play().catch(() => {}); card.classList.add('playing'); }
+  else { vidEl.pause(); card.classList.remove('playing'); }
 }
 function spin() {
   const prev = rg.ang;
@@ -723,6 +758,7 @@ function spin() {
   if (Math.abs(rg.tilt) < 0.01 && rg.ang === rg.target) rg.tilt = 0;
   paintRing();
   rg.raf = (rg.ang !== rg.target || drag2 || rg.zoom || rg.tilt) ? requestAnimationFrame(spin) : 0;
+  if (!rg.raf || (!drag2 && Math.abs(rg.target - rg.ang) < rg.step * 0.08 && rg.zoom < 40)) playFront();
 }
 // apparition : l'anneau arrive du fond en tournant, les médias s'allument un par un
 function ringIntro() {
@@ -751,7 +787,7 @@ function endDrag(e) {
     // toucher une carte de côté la ramène devant
     const hit = document.elementFromPoint(e.clientX, e.clientY);
     const card = hit && hit.closest('.card');
-    if (card && +card.dataset.i === rg.front && rg.list[rg.front][3]) { toggleVideo(card, rg.list[rg.front][3]); }
+    if (card && +card.dataset.i === rg.front && rg.list[rg.front][3]) { toggleVideo(card); }
     else if (card) {
       const i = +card.dataset.i;
       let rel = ((i * rg.step - rg.ang) % 360 + 540) % 360 - 180;
