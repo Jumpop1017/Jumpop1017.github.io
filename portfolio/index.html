@@ -26,10 +26,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <style>
 .bg{pointer-events:none;overflow:clip}
-.layer{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease)}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease);will-change:opacity}
+#bg.arrive .layer{transition:none}
 .layer.on{opacity:.8}
-.spin{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;display:grid;grid-template-columns:repeat(6,1fr);gap:2vmax;filter:blur(7px) saturate(1.1);animation:spin 70s linear infinite}
-.spin div{border-radius:10px;background-size:cover;background-position:center}
+.spin{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:#070707 center/cover no-repeat;will-change:transform;animation:spin 70s linear infinite}
 .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,7,7,.25) 20%,#070707 95%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -127,7 +127,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#3a423b;transition:background .3s,transform .3s}
 .dots button.lit::after{box-shadow:0 0 10px 2px rgba(128,175,130,.7)}
 .dots button.on::after{background:var(--green);transform:scale(1.3)}
-.spin{width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;grid-template-columns:repeat(4,1fr);filter:blur(6px)}
+.spin{width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax}
 .sample{top:auto!important;bottom:12px;left:0;right:0;text-align:center}
 }
 @keyframes sway{0%,100%{transform:translateZ(30px) rotateX(6deg) rotateY(-14deg)}50%{transform:translateZ(30px) rotateX(2deg) rotateY(10deg)}}
@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1130</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1145</span>
 </section>
 
 <style>
@@ -431,20 +431,20 @@ ${grille}
 </svg></span><span class="grain"></span>${stickers(d, k)}<span class="dim"></span></span></span></button></div>`;
 }
 
+// Fond flou de chaque disquette : une seule image déjà floutée (préparée à l'avance) qui tourne.
+// Rien à calculer au moment où elle apparaît : pas de flou en direct, pas de 36 vignettes à dessiner.
+const BG = (id) => `media/bg-${id}.webp`;
 function layer(d) {
-  const tiles = Array.from({length: 36}, (_, i) => {
-    const src = d.previews.length ? d.previews[i % d.previews.length] : null;
-    const a = d.hues[i % 4], b = d.hues[(i + 1) % 4];
-    const bg = src ? `background-image:url('${encodeURI(src)}')` : `background:linear-gradient(${(i * 47) % 360}deg,${a},${b})`;
-    return `<div style="${bg};aspect-ratio:${d.id === 'image' ? '1/1' : '16/10'}"></div>`;
-  }).join('');
-  return `<div class="layer" data-for="${d.id}"><div class="spin">${tiles}</div></div>`;
+  return `<div class="layer" data-for="${d.id}"><div class="spin" style="background-image:url('${BG(d.id)}')"></div></div>`;
 }
+// on charge et décode les fonds dès l'ouverture du site
+DISKS.forEach((d) => { const im = new Image(); im.src = BG(d.id); im.decode && im.decode().catch(() => {}); });
 
 $('#disks').innerHTML = DISKS.map(disk).join('');
 $('#bg').innerHTML = DISKS.map(layer).join('');
 const disksEl = $('#disks');
 const rises = [...document.querySelectorAll('.rise')];
+const bgEl = $('#bg'), layers = [...document.querySelectorAll('.layer')];
 
 // ---------- Survol des disquettes ----------
 let hover = function (id) {
@@ -640,13 +640,24 @@ function render(p) {
   sample.style.opacity = z;
   ahint.style.opacity = z;
   ahint.style.pointerEvents = z > 0.5 ? '' : 'none';
+  // le fond de la disquette du centre monte en même temps qu'elle arrive (téléphone), au lieu d'apparaître après
+  if (mobile.matches && !ready) {
+    const v = (seg(p, 0.4, 0.9) * 0.8).toFixed(3);
+    bgEl.classList.add('arrive');
+    layers.forEach((el) => { el.style.opacity = el.dataset.for === memo ? v : 0; });
+  }
   const done = p > 0.9;
   if (done !== ready) {
     ready = done;
     if (done && mobile.matches) centerOn(memo, true);   // déjà en place : aucun saut
     disksEl.classList.toggle('wait', !done);
     if (!done) hover(null);
-    else if (mobile.matches) hover(centerDisk());
+    else if (mobile.matches) {
+      hover(centerDisk());
+      // le fond est déjà à sa valeur finale : on rend la main aux classes sans changement visible
+      layers.forEach((el) => { el.style.opacity = ''; });
+      requestAnimationFrame(() => bgEl.classList.remove('arrive'));
+    }
   }
   dotsEl.style.opacity = z;
 }
