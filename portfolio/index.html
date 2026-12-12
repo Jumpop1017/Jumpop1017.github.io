@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="disks wait" id="disks"></div>
 <p class="cap" id="cap">choisis une disquette</p>
 <div class="dots" id="dots"></div>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 2018</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0712</span>
 </section>
 
 <style>
@@ -184,6 +184,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .card{transition:box-shadow .5s var(--ease)}
 .ring.intro .card{animation:cardIn .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 80ms)}
 @keyframes cardIn{from{opacity:0}}
+.ring.tall .card{--cw:min(50vw,330px);left:calc(var(--cw)/-2)}
+.strip{position:absolute;top:0;bottom:0;left:10.9%;right:10.9%;background-size:800% 100%;background-repeat:no-repeat;animation:flip 2s steps(8,jump-none) infinite,jit 3.3s steps(1) infinite;animation-play-state:paused}
+.card.front .strip{animation-play-state:running}
+@keyframes flip{from{background-position:0% 0}to{background-position:100% 0}}
+@keyframes jit{0%,100%{transform:none;filter:none}37%{transform:translate(2px,-1px);filter:brightness(1.3)}39%{transform:none;filter:none}71%{transform:translateY(3px);filter:brightness(.75) contrast(1.25)}73%{transform:none;filter:none}}
+.card .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
+.card .play{z-index:2;transition:opacity .3s}
+.card.playing .play{opacity:0}
 .card .shade{position:absolute;inset:0;background:#070707;pointer-events:none}
 .card .play{position:absolute;left:14px;bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(7,7,7,.65);display:grid;place-items:center}
 .card.front{box-shadow:0 0 0 1px rgba(128,175,130,.7),0 30px 60px rgba(0,0,0,.7)}
@@ -219,14 +227,27 @@ const NAME = ['VIVARES', 'YONEL'];
 const DISKS = [
   {id: 'video', label: 'VIDEO', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: []},
   {id: 'image', label: 'IMAGE', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
-  {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: []},
+  {id: 'projet', label: 'PROJET', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp', 'media/karayib-poster.webp', 'media/dispofinal-poster.webp', 'media/teaserv3-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/annonces-poster.webp']},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
 const ITEMS = {
   video: [['CLIP_ARTISTE', '2026', 'Réalisation · Montage'], ['COURT_METRAGE', '2025', 'Cadrage · Montage'], ['PUB_MARQUE', '2025', 'Montage · Étalonnage'], ['DOCUMENTAIRE', '2024', 'Réalisation'], ['AFTERMOVIE', '2024', 'Cadrage · Montage'], ['SHOWREEL', '2026', 'Montage']],
   image: [['PORTRAIT_01', '2026', 'Photo'], ['RUE_PARIS', '2025', 'Photo'], ['MARTINIQUE', '2025', 'Photo'], ['STUDIO', '2024', 'Photo'], ['CONCERT', '2024', 'Photo'], ['NUIT', '2026', 'Photo'], ['MATIERE', '2025', 'Photo'], ['METRO', '2024', 'Photo']],
-  projet: [['POCHETTE_ALBUM', '2026', 'Graphisme'], ['MOTION_LOGO', '2025', 'Motion design'], ['IDENTITE_VISUELLE', '2025', 'Graphisme'], ['TITRAGE_FILM', '2024', 'Motion design']],
+  // vrais projets (depuis le dossier Google Drive Portfolio/Projet) : [titre, année, type, média]
+  projet: [
+    ['MENELIK', '2026', 'Dispo', {src: 'media/menelik', w: 360, h: 640, dur: 19}],
+    ['LA_MENTALE', '2026', 'Reste fort', {src: 'media/restefort', w: 360, h: 640, dur: 15}],
+    ['SENBYOZ', '2026', 'Tracklist', {src: 'media/tracklist', w: 360, h: 640, dur: 20}],
+    ['KARAYIB', '2025', 'Teaser', {src: 'media/karayib', w: 360, h: 640, dur: 15}],
+    ['WINTER_LOVE', '2024', 'Dispo', {src: 'media/dispofinal', w: 360, h: 640, dur: 23}],
+    ['WINTER_LOVE', '2024', 'Teaser', {src: 'media/teaserv3', w: 360, h: 640, dur: 22}],
+    ['AMBRE', '2023', 'Teaser', {src: 'media/ambre', w: 360, h: 640, dur: 20}],
+    ['MATINIK', '2023', 'Teaser', {src: 'media/rvn', w: 360, h: 640, dur: 26}],
+    ['KONOHA_2', '2022', 'Annonce', {src: 'media/konoha', w: 360, h: 640, dur: 15}],
+    ['MAGNUM', '2022', 'Annonce', {src: 'media/magnum', w: 360, h: 640, dur: 15}],
+    ['TLS', '2021', 'Annonce', {src: 'media/annonces', w: 360, h: 450, dur: 20}],
+  ],
 };
 const $ = (s) => document.querySelector(s);
 
@@ -531,6 +552,7 @@ function open(id, instant) {
   $('#roomTitle').textContent = d.label;
   $('#roomCount').textContent = String(list.length).padStart(2, '0') + ' FICHIERS';
   buildRing(d, list);
+  document.querySelector('.demo').style.display = list.some((x) => x[3]) ? 'none' : '';
   history.replaceState(null, '', '#' + id);
   document.body.classList.add('lock');
   room.scrollTop = 0;
@@ -629,7 +651,13 @@ const ext = (d) => d.id === 'video' ? '.MOV' : d.id === 'image' ? '.JPG' : '';
 function buildRing(d, list) {
   Object.assign(rg, {d, list, n: list.length, ang: 0, target: 0, front: -1});
   ringEl.classList.toggle('sq', d.id === 'image');
-  ringEl.innerHTML = list.map((_, i) => `<div class="card" data-i="${i}" style="--i:${i}"><div class="media" style="${fill(d, i)}"></div>${d.id === 'video' ? playIcon : ''}<span class="shade"></span></div>`).join('');
+  ringEl.classList.toggle('tall', list.some((x) => x[3] && x[3].h > x[3].w));
+  ringEl.innerHTML = list.map((x, i) => {
+    const m = x[3];
+    if (!m) return `<div class="card" data-i="${i}" style="--i:${i}"><div class="media" style="${fill(d, i)}"></div>${d.id === 'video' ? playIcon : ''}<span class="shade"></span></div>`;
+    // aperçu rétro saccadé : 8 images de la vidéo qui défilent comme un flipbook
+    return `<div class="card" data-i="${i}" style="--i:${i};aspect-ratio:${m.w}/${m.h};top:calc(var(--cw) * ${(-m.h / m.w / 2).toFixed(4)})"><div class="media" style="background:#111 url('${m.src}-poster.webp') center/cover"><i class="strip" style="background-image:url('${m.src}-strip.webp')"></i></div>${playIcon}<span class="shade"></span></div>`;
+  }).join('');
   rg.cards = [...ringEl.children];
   layoutRing();
 }
@@ -654,13 +682,31 @@ function paintRing() {
   if (f !== rg.front) {
     if (rg.front >= 0) haptic();
     rg.front = f;
+    stopVideo();
     rg.cards.forEach((c, i) => c.classList.toggle('front', i === f));
-    const [t, y, r] = rg.list[f];
-    $('#dTitle').textContent = t + ext(rg.d);
-    $('#dMeta').textContent = `${y} · ${r}`;
+    const [t, y, r, m] = rg.list[f];
+    $('#dTitle').textContent = t + (m ? '' : ext(rg.d));
+    $('#dMeta').textContent = `${y} · ${r}` + (m ? ` · 0:${String(m.dur).padStart(2, '0')}` : '');
     $('#dCount').textContent = `${f + 1} / ${rg.n}`;
     const det = $('#detail'); det.classList.remove('swap'); void det.offsetWidth; det.classList.add('swap');
   }
+}
+// lecture de la vraie vidéo quand on touche le média de devant
+let vidEl = null;
+function stopVideo() {
+  if (!vidEl) return;
+  vidEl.pause(); vidEl.closest('.card').classList.remove('playing'); vidEl.remove(); vidEl = null;
+}
+function toggleVideo(card, m) {
+  if (vidEl && vidEl.closest('.card') === card) { vidEl.paused ? vidEl.play() : vidEl.pause(); card.classList.toggle('playing', !vidEl.paused); return; }
+  stopVideo();
+  vidEl = document.createElement('video');
+  vidEl.className = 'vid'; vidEl.src = m.src + '.mp4'; vidEl.playsInline = true; vidEl.setAttribute('playsinline', '');
+  vidEl.poster = m.src + '-poster.webp';
+  vidEl.addEventListener('ended', stopVideo);
+  card.insertBefore(vidEl, card.querySelector('.play'));
+  card.classList.add('playing');
+  vidEl.play().catch(() => {});
 }
 function spin() {
   const prev = rg.ang;
@@ -699,8 +745,10 @@ function endDrag(e) {
   const d2 = drag2; drag2 = null;
   if (!d2.moved) {
     // toucher une carte de côté la ramène devant
-    const card = e.target.closest && e.target.closest('.card');
-    if (card) {
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const card = hit && hit.closest('.card');
+    if (card && +card.dataset.i === rg.front && rg.list[rg.front][3]) { toggleVideo(card, rg.list[rg.front][3]); }
+    else if (card) {
       const i = +card.dataset.i;
       let rel = ((i * rg.step - rg.ang) % 360 + 540) % 360 - 180;
       rg.target = rg.ang + rel; rg.target = Math.round(rg.target / rg.step) * rg.step;
