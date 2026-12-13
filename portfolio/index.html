@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0626</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0715</span>
 </section>
 
 <style>
@@ -264,6 +264,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .label{flex:1;display:flex;align-items:baseline;gap:14px;background:#2b2b2b;border-radius:12px;padding:10px 18px;min-height:64px}
 .label h2{margin:0;font:500 clamp(28px,5vw,58px)/1 var(--mono);color:#B9E3BB;letter-spacing:.02em}
 .label span{font:500 13px var(--mono);color:#6d8a6e;white-space:nowrap}
+.label.tabbed h2{display:none}
+.tabs{display:flex;align-items:baseline;gap:clamp(10px,2vw,22px)}
+.tabs[hidden]{display:none}
+.tabs button{position:relative;font:500 clamp(20px,3.6vw,44px)/1 var(--mono);letter-spacing:.02em;color:#4f6650;padding:6px 0;transition:color .3s,text-shadow .3s}
+.tabs button.on{color:#B9E3BB;text-shadow:0 0 12px rgba(128,175,130,.35)}
+.tabs button.on::after{content:'_';position:absolute;right:-.62em;bottom:6px;animation:blink 1s steps(1) infinite}
+.tabs button:not(.on):hover,.tabs button.lit{color:#80AF82}
+.tabs button:focus{outline:none}.tabs button:focus-visible{outline:2px solid #80AF82;outline-offset:4px;border-radius:4px}
+.carousel.glitch{animation:glitch .34s steps(5) both}
+@keyframes glitch{0%{transform:translateX(0);filter:none}20%{transform:translateX(-6px) skewX(4deg);filter:contrast(1.6) hue-rotate(40deg) brightness(1.4)}40%{transform:translateX(5px);filter:saturate(0) brightness(.4)}60%{transform:translateX(-3px) skewX(-3deg);filter:contrast(2) brightness(1.6)}80%{transform:translateX(2px);filter:brightness(.7)}100%{transform:none;filter:none}}
 .drive .brand{position:absolute;left:clamp(14px,3vw,32px);top:10px;height:20px;opacity:.32;pointer-events:none}
 .grille{width:clamp(40px,6vw,70px);align-self:stretch;margin:-14px calc(-1*clamp(14px,3vw,32px)) -14px 0;background:#404040 repeating-linear-gradient(#2a2a2a 0 3px,transparent 3px 7px);border-radius:0 0 28px 0}
 /* fichiers */
@@ -294,7 +304,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .card{transition:box-shadow .5s var(--ease)}
 .ring.intro .card{animation:cardIn .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 80ms)}
 @keyframes cardIn{from{opacity:0}}
-.ring.tall .card{--cw:min(64vw,400px);left:calc(var(--cw)/-2)}
+.ring.tall .card{--cw:min(64vw,400px,calc((100dvh - 270px) * .5625));left:calc(var(--cw)/-2)}
 #room:has(.ring.tall) .carousel{height:min(72vh,122vw)}
 #room:has(.ring.tall) .detail{padding-bottom:10px;min-height:0}
 #room:has(.ring.tall) .detail b{font-size:17px}
@@ -326,7 +336,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (max-width:700px){.demo{padding-bottom:8px}.drive{order:3;top:auto;bottom:0;border-radius:22px 22px 0 0;border-bottom:0;border-top:8px solid #7c7c7c;box-shadow:0 -18px 40px rgba(0,0,0,.6);padding-bottom:max(14px,env(safe-area-inset-bottom))}.grille{margin:-14px calc(-1*clamp(14px,3vw,32px)) calc(-1*max(14px,env(safe-area-inset-bottom))) 0;border-radius:0 22px 0 0}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
 </style>
 <section id="room" class="off" aria-label="Contenu">
-<header class="drive"><img class="brand" src="electronics.png" alt="" aria-hidden="true"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
+<header class="drive"><img class="brand" src="electronics.png" alt="" aria-hidden="true"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><div class="tabs" id="tabs" role="tablist" hidden><button type="button" role="tab" data-s="photo">PHOTO</button><button type="button" role="tab" data-s="graph">GRAPHISME</button></div><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
 <div class="carousel" id="carousel"><div class="ringfloat"><div class="ring" id="ring"></div></div></div>
 <div class="detail" id="detail"><b id="dTitle"></b><span id="dMeta"></span><i id="dRole"></i><small id="dCam"></small><em id="dCount"></em></div>
 <p class="demo">contenu d'exemple, à remplacer par tes projets</p>
@@ -345,9 +355,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 const NAME = ['VIVARES', 'YONEL'];
 // Remplace "previews" par les liens de tes miniatures (Cloudinary, Vimeo...) quand tu les auras.
 const DISKS = [
-  {id: 'video', label: 'VIDEO', soft: ['Premiere Pro', 'After Effects'], tag: 'Des formats courts que je réalise et monte, plan par plan, selon ma vision.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: ['media/v-ditl-poster.webp', 'media/v-snug-poster.webp', 'media/v-promo-poster.webp', 'media/v-sunbeam-poster.webp', 'media/v-tendo-poster.webp', 'media/v-memories-poster.webp', 'media/v-amsterdam-poster.webp', 'media/v-alpha-poster.webp', 'media/v-gagny-poster.webp']},
-  {id: 'projet', label: 'MOTION DESIGN', soft: ['After Effects', 'Illustrator', 'Premiere Pro', 'Maya', 'Blender', 'Photoshop'], tag: 'Motion design sur mesure : un univers unique pour chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/matinikdispo-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
-  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: []},
+  {id: 'video', label: 'VIDEO', soft: ['Premiere Pro', 'After Effects'], tag: 'Des formats courts que je réalise et monte, plan par plan, selon ma vision.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: ['media/v-ditl-poster.webp', 'media/v-snug-poster.webp', 'media/v-promo-poster.webp', 'media/v-sunbeam-poster.webp', 'media/v-tendo-poster.webp', 'media/v-memories-poster.webp', 'media/v-amsterdam-poster.webp', 'media/v-alpha-poster.webp', 'media/v-gagny-poster.webp', 'media/v-da002-poster.webp']},
+  {id: 'projet', label: 'MOTION DESIGN', soft: ['After Effects', 'Illustrator', 'Premiere Pro', 'Maya', 'Blender', 'Photoshop'], tag: 'Motion design sur mesure : un univers unique pour chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/matinikdispo-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/ayen-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
+  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: ['media/i-live1.webp', 'media/i-modi.webp', 'media/i-live2.webp', 'media/i-matinik-cover.webp', 'media/i-live3.webp', 'media/i-karayib-cover.webp', 'media/i-live4.webp', 'media/i-karayib-story.webp']},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
@@ -363,8 +373,19 @@ const ITEMS = {
     ['AMSTERDAM', '2025', 'Format court', {src: 'media/v-amsterdam', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
     ['ALPHA_NOISY', '2025', 'Format court', {src: 'media/v-alpha', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
     ['GAGNY_EP2', '2025', 'Format court', {src: 'media/v-gagny', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
+    ['DA002', '2025', 'Format court', {src: 'media/v-da002', w: 640, h: 360, dur: 20, role: 'Réalisation · Cadrage · Montage', cam: 'Lumix S5'}],
   ],
-  image: [['PORTRAIT_01', '2026', 'Photo'], ['RUE_PARIS', '2025', 'Photo'], ['MARTINIQUE', '2025', 'Photo'], ['STUDIO', '2024', 'Photo'], ['CONCERT', '2024', 'Photo'], ['NUIT', '2026', 'Photo'], ['MATIERE', '2025', 'Photo'], ['METRO', '2024', 'Photo']],
+  // IMAGE : deux sections, PHOTO et GRAPHISME (du plus ancien au plus récent)
+  image: [
+    ['LIVE_01', '2022', 'Photo de scène', {img: 'media/i-live1.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
+    ['LIVE_02', '2022', 'Photo de scène', {img: 'media/i-live2.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
+    ['LIVE_03', '2022', 'Photo de scène', {img: 'media/i-live3.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
+    ['LIVE_04', '2022', 'Photo de scène', {img: 'media/i-live4.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
+    ['MODI', '2023', 'Visuel', {img: 'media/i-modi.webp', w: 900, h: 1600, sect: 'graph', role: 'Graphisme'}],
+    ['MATINIK', '2023', 'Pochette', {img: 'media/i-matinik-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
+    ['KARAYIB', '2025', 'Pochette', {img: 'media/i-karayib-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
+    ['KARAYIB', '2025', 'Visuel 9:16', {img: 'media/i-karayib-story.webp', w: 900, h: 1600, sect: 'graph', role: 'Graphisme'}],
+  ],
   // vrais projets (dossier Google Drive Portfolio/Projet), du plus ancien au plus récent : [titre, année, type, média]
   projet: [
     ['TLS', '2021', 'Annonce', {src: 'media/annonces', w: 360, h: 450, dur: 20}],
@@ -376,6 +397,7 @@ const ITEMS = {
     ['WINTER_LOVE', '2024', 'Teaser', {src: 'media/teaserv3', w: 360, h: 640, dur: 22}],
     ['WINTER_LOVE', '2024', 'Dispo', {src: 'media/dispofinal', w: 360, h: 640, dur: 23}],
     ['KARAYIB', '2025', 'Teaser', {src: 'media/karayib', w: 360, h: 640, dur: 15}],
+    ['AYEN PA KA FET POU AYEN', '2025', 'Annonce', {src: 'media/ayen', w: 360, h: 640, dur: 16}],
     ['MENELIK', '2026', 'Dispo', {src: 'media/menelik', w: 360, h: 640, dur: 19}],
     ['LA_MENTALE', '2026', 'Reste fort', {src: 'media/restefort', w: 360, h: 640, dur: 15}],
     ['SENBYOZ', '2026', 'Tracklist', {src: 'media/tracklist', w: 360, h: 640, dur: 20}],
@@ -826,9 +848,24 @@ $('#abBack').addEventListener('click', () => { abIn.scrollTop = 0; glide(false);
 // ---------- Ouverture d'une disquette : la disquette s'agrandit et devient l'interface ----------
 const fill = (d, i) => `background:linear-gradient(${(i * 67) % 360}deg,${d.hues[i % 4]},${d.hues[(i + 2) % 4]})`;
 const playIcon = '<span class="play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="#80AF82"><path d="M3 1.5l9 5.5-9 5.5z"/></svg></span>';
+// IMAGE : sections PHOTO / GRAPHISME, choisies dans l'écran de la barre
+const sectList = (id, s) => { document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === s)); return ITEMS[id].filter((x) => x[3] && x[3].sect === s); };
+document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => {
+  if (b.classList.contains('on') || !rg.d) return;
+  const list = sectList(rg.d.id, b.dataset.s);
+  carEl.classList.remove('glitch'); void carEl.offsetWidth; carEl.classList.add('glitch');
+  setTimeout(() => {
+    $('#roomCount').textContent = String(list.length).padStart(2, '0') + ' FICHIERS';
+    buildRing(rg.d, list); ringIntro();
+  }, 140);
+}));
 function open(id, instant) {
-  const d = DISKS.find((x) => x.id === id), list = ITEMS[id];
+  const d = DISKS.find((x) => x.id === id);
+  const sects = ITEMS[id].some((x) => x[3] && x[3].sect);
   $('#roomTitle').textContent = d.label;
+  $('.label').classList.toggle('tabbed', sects);
+  $('#tabs').hidden = !sects;
+  const list = sects ? sectList(id, 'photo') : ITEMS[id];
   $('#roomCount').textContent = String(list.length).padStart(2, '0') + ' FICHIERS';
   buildRing(d, list);
   document.querySelector('.demo').style.display = list.some((x) => x[3]) ? 'none' : '';
@@ -953,10 +990,11 @@ const rg = {d: null, list: [], n: 0, step: 0, radius: 0, cw: 0, ang: 0, target: 
 const ext = (d) => d.id === 'video' ? '.MOV' : d.id === 'image' ? '.JPG' : '';
 function buildRing(d, list) {
   Object.assign(rg, {d, list, n: list.length, ang: 0, target: 0, front: -1});
-  ringEl.classList.toggle('sq', d.id === 'image');
+  ringEl.classList.toggle('sq', d.id === 'image' && !list.some((x) => x[3]));
   ringEl.classList.toggle('tall', list.some((x) => x[3] && x[3].h > x[3].w));
   ringEl.innerHTML = list.map((x, i) => {
     const m = x[3];
+    if (m && m.img) return `<div class="card pic" data-i="${i}" style="--i:${i};aspect-ratio:${m.w}/${m.h};top:calc(var(--cw) * ${(-m.h / m.w / 2).toFixed(4)})"><div class="media" style="background:#111 url('${m.img}') center/cover"></div><span class="shade"></span></div>`;
     if (!m) return `<div class="card" data-i="${i}" style="--i:${i}"><div class="media" style="${fill(d, i)}"></div>${d.id === 'video' ? playIcon : ''}<span class="shade"></span></div>`;
     // aperçu rétro saccadé : 8 images de la vidéo qui défilent comme un flipbook
     return `<div class="card" data-i="${i}" style="--i:${i};aspect-ratio:${m.w}/${m.h};top:calc(var(--cw) * ${(-m.h / m.w / 2).toFixed(4)})"><div class="media" style="background:#111 url('${m.src}-poster.webp') center/cover"><i class="strip" style="background-image:url('${m.src}-strip.webp')"></i></div>${playIcon}<span class="shade"></span></div>`;
@@ -989,7 +1027,7 @@ function paintRing() {
     rg.cards.forEach((c, i) => c.classList.toggle('front', i === f));
     const [t, y, r, m] = rg.list[f];
     $('#dTitle').textContent = t + (m ? '' : ext(rg.d));
-    $('#dMeta').textContent = `${y} · ${r}` + (m ? ` · 0:${String(m.dur).padStart(2, '0')}` : '');
+    $('#dMeta').textContent = `${y} · ${r}` + (m && m.dur ? ` · 0:${String(m.dur).padStart(2, '0')}` : '');
     $('#dRole').textContent = m ? (m.role || 'Réalisation · Montage · Motion design') : '';
     $('#dCam').textContent = m && m.cam ? 'Filmé au ' + m.cam : '';
     $('#dCount').textContent = `${f + 1} / ${rg.n}`;
@@ -1005,7 +1043,7 @@ vidEl.className = 'vid'; vidEl.playsInline = true; vidEl.loop = true; vidEl.prel
 vidEl.setAttribute('playsinline', ''); vidEl.setAttribute('webkit-playsinline', '');
 let vidCard = null;
 function unlockVideo(id) {
-  const first = (ITEMS[id] || []).find((x) => x[3]);
+  const first = (ITEMS[id] || []).find((x) => x[3] && x[3].src);
   if (!first) return;
   vidEl.muted = true; vidEl.src = first[3].src + '.mp4';
   const p = vidEl.play(); if (p && p.then) p.then(() => vidEl.pause()).catch(() => {});
@@ -1019,7 +1057,7 @@ function stopVideo() {
 function playFront() {
   if (room.classList.contains('off') || rg.front < 0) return;
   const m = rg.list[rg.front][3], card = rg.cards[rg.front];
-  if (!m || vidCard === card) return;
+  if (!m || !m.src || vidCard === card) return;
   stopVideo();
   vidCard = card;
   const src = m.src + '.mp4';
@@ -1081,7 +1119,7 @@ function endDrag(e) {
     // toucher une carte de côté la ramène devant
     const hit = document.elementFromPoint(e.clientX, e.clientY);
     const card = hit && hit.closest('.card');
-    if (card && +card.dataset.i === rg.front && rg.list[rg.front][3]) { toggleVideo(card); }
+    if (card && +card.dataset.i === rg.front && rg.list[rg.front][3] && rg.list[rg.front][3].src) { toggleVideo(card); }
     else if (card) {
       const i = +card.dataset.i;
       let rel = ((i * rg.step - rg.ang) % 360 + 540) % 360 - 180;
