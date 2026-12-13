@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0555</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0610</span>
 </section>
 
 <style>
@@ -263,6 +263,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .label{flex:1;display:flex;align-items:baseline;gap:14px;background:#2b2b2b;border-radius:12px;padding:10px 18px;min-height:64px}
 .label h2{margin:0;font:500 clamp(28px,5vw,58px)/1 var(--mono);color:#B9E3BB;letter-spacing:.02em}
 .label span{font:500 13px var(--mono);color:#6d8a6e;white-space:nowrap}
+.drive .brand{position:absolute;left:clamp(14px,3vw,32px);top:10px;height:20px;opacity:.32;pointer-events:none}
 .grille{width:clamp(40px,6vw,70px);align-self:stretch;margin:-14px calc(-1*clamp(14px,3vw,32px)) -14px 0;background:#404040 repeating-linear-gradient(#2a2a2a 0 3px,transparent 3px 7px);border-radius:0 0 28px 0}
 /* fichiers */
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(16px,2.5vw,28px);padding:clamp(20px,4vw,44px) clamp(14px,3vw,32px) 60px;max-width:1400px;margin:0 auto}
@@ -324,7 +325,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (max-width:700px){.demo{padding-bottom:8px}.drive{order:3;top:auto;bottom:0;border-radius:22px 22px 0 0;border-bottom:0;border-top:8px solid #7c7c7c;box-shadow:0 -18px 40px rgba(0,0,0,.6);padding-bottom:max(14px,env(safe-area-inset-bottom))}.grille{margin:-14px calc(-1*clamp(14px,3vw,32px)) calc(-1*max(14px,env(safe-area-inset-bottom))) 0;border-radius:0 22px 0 0}.label{flex-direction:column;gap:2px;padding:10px 14px;min-height:0}.files.img{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files.img .file{padding:7px 7px 10px;border-radius:14px}.files.img .file b{font-size:13px}}
 </style>
 <section id="room" class="off" aria-label="Contenu">
-<header class="drive"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
+<header class="drive"><img class="brand" src="electronics.png" alt="" aria-hidden="true"><button class="back" id="back" type="button" aria-label="Éjecter et revenir aux disquettes"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 2l7 8H2z"/><rect x="2" y="13" width="14" height="3" rx="1"/></svg>EJECT</button><div class="label"><h2 id="roomTitle"></h2><span id="roomCount"></span></div><span class="grille" aria-hidden="true"></span></header>
 <div class="carousel" id="carousel"><div class="ringfloat"><div class="ring" id="ring"></div></div></div>
 <div class="detail" id="detail"><b id="dTitle"></b><span id="dMeta"></span><i id="dRole"></i><small id="dCam"></small><em id="dCount"></em></div>
 <p class="demo">contenu d'exemple, à remplacer par tes projets</p>
