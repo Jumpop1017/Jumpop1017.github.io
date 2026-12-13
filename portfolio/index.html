@@ -18,7 +18,8 @@
 @font-face{font-family:Boba;src:url(boba.woff2) format('woff2');font-display:block}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
-body.lock{overflow:hidden}
+body.lock{overflow:hidden;overscroll-behavior:none}
+html:has(body.lock){overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #track{height:190vh;position:relative}
 .stage{position:fixed;inset:0;overflow:clip}
@@ -151,7 +152,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213b</span>
 </section>
 
 <style>
@@ -855,7 +856,15 @@ addEventListener('wheel', (e) => {
 let ty0 = null, tx0 = 0, abNative = false;
 addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; abNative = false; }, {passive: true});
 addEventListener('touchmove', (e) => {
-  if (roomOpen() || ty0 === null || abNative) return;
+  if (roomOpen()) {                                  // dans une disquette : Safari ne doit jamais faire défiler la page (sa barre bougeait)
+    for (let el = e.target; el && el !== room; el = el.parentElement) {
+      const st = getComputedStyle(el);
+      if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) return;   // vraie zone qui défile : on la laisse
+    }
+    if (e.cancelable) e.preventDefault();
+    return;
+  }
+  if (ty0 === null || abNative) return;
   const dy = ty0 - e.touches[0].clientY, dx = tx0 - e.touches[0].clientX;
   if (Math.abs(dx) > Math.abs(dy)) return;           // glissement horizontal : carrousel des disquettes
   if (atAbout() && e.target.closest && e.target.closest('#about')) {
