@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213b</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213c</span>
 </section>
 
 <style>
@@ -907,6 +907,7 @@ document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('cli
   }, 140);
 }));
 function open(id, instant) {
+  vidOn = true;
   const d = DISKS.find((x) => x.id === id);
   const sects = ITEMS[id].some((x) => x[3] && x[3].sect);
   $('#roomTitle').textContent = d.label;
@@ -1005,8 +1006,8 @@ function ensureMenu() {
   requestAnimationFrame(() => { if (scrollY < max - 2) scrollTo({top: max, behavior: 'instant'}); target = cur = 1; render(1); });
 }
 async function close() {
+  vidOn = false; stopVideo();
   if (busy) return;
-  stopVideo();
   ensureMenu();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     busy = true;
@@ -1085,21 +1086,21 @@ function paintRing() {
 const vidEl = document.createElement('video');
 vidEl.className = 'vid'; vidEl.playsInline = true; vidEl.loop = true; vidEl.preload = 'auto';
 vidEl.setAttribute('playsinline', ''); vidEl.setAttribute('webkit-playsinline', '');
-let vidCard = null;
+let vidCard = null, vidOn = false;   // vidOn : une disquette est ouverte et aucune vidéo ne doit jouer en dehors
 function unlockVideo(id) {
   const first = (ITEMS[id] || []).find((x) => x[3] && x[3].src);
   if (!first) return;
   vidEl.muted = true; vidEl.src = first[3].src + '.mp4';
-  const p = vidEl.play(); if (p && p.then) p.then(() => vidEl.pause()).catch(() => {});
+  const p = vidEl.play(); if (p && p.then) p.then(() => { if (!vidCard) vidEl.pause(); }).catch(() => {});
 }
 function stopVideo() {
-  vidEl.pause();
+  vidEl.pause(); vidEl.muted = true;
   if (vidCard) vidCard.classList.remove('playing', 'muted');
   if (vidEl.parentNode) vidEl.remove();
   vidCard = null;
 }
 function playFront() {
-  if (room.classList.contains('off') || rg.front < 0) return;
+  if (!vidOn || room.classList.contains('off') || rg.front < 0) return;
   const m = rg.list[rg.front][3], card = rg.cards[rg.front];
   if (!m || !m.src || vidCard === card) return;
   stopVideo();
@@ -1111,18 +1112,24 @@ function playFront() {
   card.insertBefore(vidEl, card.querySelector('.play'));
   card.classList.add('playing');
   vidEl.muted = false;
-  vidEl.play().catch(() => {
+  const guard = () => { if (!vidOn || vidCard !== card) vidEl.pause(); };   // sortie pendant le démarrage : on coupe
+  vidEl.play().then(guard, () => {
+    if (!vidOn || vidCard !== card) return;
     // le navigateur refuse le son sans geste : on lit en muet, un toucher remet le son
     vidEl.muted = true; card.classList.add('muted');
-    vidEl.play().catch(() => card.classList.remove('playing'));
+    vidEl.play().then(guard, () => card.classList.remove('playing'));
   });
 }
 function toggleVideo(card) {
+  if (!vidOn) return;
   if (vidCard !== card) { playFront(); return; }
   if (vidEl.muted) { vidEl.muted = false; card.classList.remove('muted'); vidEl.play().catch(() => {}); return; }
   if (vidEl.paused) { vidEl.play().catch(() => {}); card.classList.add('playing'); }
   else { vidEl.pause(); card.classList.remove('playing'); }
 }
+vidEl.addEventListener('playing', () => { if (!vidOn || room.classList.contains('off')) stopVideo(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { vidEl.pause(); if (vidCard) vidCard.classList.remove('playing'); } });
+addEventListener('pagehide', stopVideo);
 function spin() {
   const prev = rg.ang;
   if (!drag2) rg.ang += (rg.target - rg.ang) * 0.09;
