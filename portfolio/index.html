@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 0905</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213</span>
 </section>
 
 <style>
@@ -355,6 +355,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </style>
 <div class="dust" id="dust" aria-hidden="true"></div>
 <script>
+// Toujours démarrer sur l'accueil : le navigateur ne doit jamais restaurer une ancienne position de scroll
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 {
 const NAME = ['VIVARES', 'YONEL'];
 // Remplace "previews" par les liens de tes miniatures (Cloudinary, Vimeo...) quand tu les auras.
@@ -872,7 +874,6 @@ function open(id, instant) {
   $('#roomCount').textContent = String(list.length).padStart(2, '0') + ' FICHIERS';
   buildRing(d, list);
   document.querySelector('.demo').style.display = list.some((x) => x[3]) ? 'none' : '';
-  history.replaceState(null, '', '#' + id);
   document.body.classList.add('lock');
   room.scrollTop = 0;
   const src = document.querySelector(`.disk[data-id="${id}"] .face`);
@@ -965,7 +966,6 @@ function ensureMenu() {
 async function close() {
   if (busy) return;
   stopVideo();
-  history.replaceState(null, '', '#menu');
   ensureMenu();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     busy = true;
@@ -1274,9 +1274,13 @@ addEventListener('resize', () => { if (mobile.matches) centerOn(memo, true); });
 requestAnimationFrame(() => { if (mobile.matches) { centerOn(memo, true); hover(memo); } });
 document.fonts && document.fonts.ready.then(() => { if (mobile.matches && !ready) centerOn(memo, true); });
 document.fonts && document.fonts.ready.then(() => render(cur));
-const h = location.hash.slice(1);
-if (h === 'menu' || DISKS.some((d) => d.id === h)) { goMenu(false); target = cur = progress(); render(cur); }
-if (DISKS.some((d) => d.id === h)) open(h, true);
+// Chaque visite commence par l'accueil (immersion), même avec un lien partagé contenant un #
+const toTop = () => { if (scrollY > 0) scrollTo({top: 0, behavior: 'instant'}); target = cur = 0; qT = qC = 0; render(0); renderAbout(0); };
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+toTop();
+let userMoved = false;
+['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, () => { userMoved = true; }, {once: true, passive: true}));
+addEventListener('load', () => { if (!userMoved && !glideRaf) toTop(); });
 }
 </script>
 </body>
