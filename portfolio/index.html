@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="dots" id="dots"></div>
 <p class="tag" id="tag" aria-live="polite"></p>
 <a class="ahint" href="#apropos" id="ahint"><span>À PROPOS<b class="cur">_</b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></a>
-<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213c</span>
+<span class="sample" id="sample">aperçus d'exemple, à remplacer par tes médias · build 1213d</span>
 </section>
 
 <style>
@@ -322,7 +322,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .strip{position:absolute;top:0;bottom:0;left:10.9%;right:10.9%;background-size:800% 100%;background-repeat:no-repeat;animation:flip 2s steps(8,jump-none) infinite,jit 3.3s steps(1) infinite;animation-delay:calc(var(--i)*-0.37s),calc(var(--i)*-0.9s)}
 @keyframes flip{from{background-position:0% 0}to{background-position:100% 0}}
 @keyframes jit{0%,100%{transform:none;filter:none}37%{transform:translate(2px,-1px);filter:brightness(1.3)}39%{transform:none;filter:none}71%{transform:translateY(3px);filter:brightness(.75) contrast(1.25)}73%{transform:none;filter:none}}
-.card .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
+.card .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent;z-index:1;opacity:.011;transition:opacity .14s}
+.card .vid.on{opacity:1}
 .card .play{z-index:2;transition:opacity .3s}
 .card.playing .play{opacity:0}
 .card.playing.muted .play{opacity:1}
@@ -394,6 +395,11 @@ const ITEMS = {
     ['LIVE_04', '2022', 'Photo de scène', {img: 'media/i-live4.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
     ['FORÊT_01', '2024', 'Paysage', {img: 'media/p-foret1.webp', w: 633, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
     ['FORÊT_02', '2024', 'Paysage', {img: 'media/p-foret2.webp', w: 633, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['GROSSESSE_01', '2025', 'Shooting grossesse', {img: 'media/p-grossesse1.webp', w: 800, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['GROSSESSE_02', '2025', 'Shooting grossesse', {img: 'media/p-grossesse2.webp', w: 800, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['GROSSESSE_03', '2025', 'Shooting grossesse', {img: 'media/p-grossesse3.webp', w: 800, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['GROSSESSE_04', '2025', 'Shooting grossesse', {img: 'media/p-grossesse4.webp', w: 800, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['GROSSESSE_05', '2025', 'Shooting grossesse', {img: 'media/p-grossesse5.webp', w: 800, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
     ['TOITS', '2023', 'Urbain', {img: 'media/p-toits.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
     ['FRESQUE', '2023', 'Street art', {img: 'media/p-fresque.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
     ['STATION', '2023', 'Nuit', {img: 'media/p-station.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
@@ -1086,7 +1092,20 @@ function paintRing() {
 const vidEl = document.createElement('video');
 vidEl.className = 'vid'; vidEl.playsInline = true; vidEl.loop = true; vidEl.preload = 'auto';
 vidEl.setAttribute('playsinline', ''); vidEl.setAttribute('webkit-playsinline', '');
-let vidCard = null, vidOn = false;   // vidOn : une disquette est ouverte et aucune vidéo ne doit jouer en dehors
+let vidCard = null, vidOn = false;
+const showVid = () => { if (vidCard && !vidEl.paused && vidEl.readyState >= 2) vidEl.classList.add('on'); };
+vidEl.addEventListener('playing', showVid);
+vidEl.addEventListener('timeupdate', showVid);
+// on précharge les vidéos voisines pour que le swipe démarre tout de suite
+const warmed = new Set();
+function warm(src) {
+  if (!src || warmed.has(src)) return; warmed.add(src);
+  fetch(src, {priority: 'low'}).then((r) => r.blob()).catch(() => warmed.delete(src));
+}
+function warmAround(i) {
+  if (!rg.n) return;
+  for (const k of [1, -1, 2]) { const m = rg.list[(i + k + rg.n) % rg.n][3]; if (m && m.src) warm(m.src + '.mp4'); }
+}   // vidOn : une disquette est ouverte et aucune vidéo ne doit jouer en dehors
 function unlockVideo(id) {
   const first = (ITEMS[id] || []).find((x) => x[3] && x[3].src);
   if (!first) return;
@@ -1094,7 +1113,7 @@ function unlockVideo(id) {
   const p = vidEl.play(); if (p && p.then) p.then(() => { if (!vidCard) vidEl.pause(); }).catch(() => {});
 }
 function stopVideo() {
-  vidEl.pause(); vidEl.muted = true;
+  vidEl.pause(); vidEl.muted = true; vidEl.classList.remove('on');
   if (vidCard) vidCard.classList.remove('playing', 'muted');
   if (vidEl.parentNode) vidEl.remove();
   vidCard = null;
@@ -1110,6 +1129,7 @@ function playFront() {
   vidEl.poster = m.src + '-poster.webp';
   try { vidEl.currentTime = 0; } catch (e) {}
   card.insertBefore(vidEl, card.querySelector('.play'));
+  warmAround(rg.front);
   card.classList.add('playing');
   vidEl.muted = false;
   const guard = () => { if (!vidOn || vidCard !== card) vidEl.pause(); };   // sortie pendant le démarrage : on coupe
