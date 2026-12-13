@@ -367,7 +367,7 @@ const NAME = ['VIVARES', 'YONEL'];
 const DISKS = [
   {id: 'video', label: 'VIDEO', soft: ['Premiere Pro', 'After Effects'], tag: 'Des formats courts que je réalise et monte, plan par plan, selon ma vision.', hues: ['#2b4a3a', '#6b2a2a', '#1d3d52', '#4f5a2a'], previews: ['media/v-ditl-poster.webp', 'media/v-snug-poster.webp', 'media/v-promo-poster.webp', 'media/v-sunbeam-poster.webp', 'media/v-tendo-poster.webp', 'media/v-memories-poster.webp', 'media/v-amsterdam-poster.webp', 'media/v-alpha-poster.webp', 'media/v-gagny-poster.webp', 'media/v-da002-poster.webp']},
   {id: 'projet', label: 'MOTION DESIGN', soft: ['After Effects', 'Illustrator', 'Premiere Pro', 'Maya', 'Blender', 'Photoshop'], tag: 'Motion design sur mesure : un univers unique pour chaque projet.', hues: ['#3a5a3c', '#5a2a3a', '#2a3a5a', '#5a4a2a'], previews: ['media/annonces-poster.webp', 'media/konoha-poster.webp', 'media/magnum-poster.webp', 'media/ambre-poster.webp', 'media/rvn-poster.webp', 'media/matinikdispo-poster.webp', 'media/teaserv3-poster.webp', 'media/dispofinal-poster.webp', 'media/karayib-poster.webp', 'media/ayen-poster.webp', 'media/menelik-poster.webp', 'media/restefort-poster.webp', 'media/tracklist-poster.webp']},
-  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: ['media/i-live1.webp', 'media/i-modi.webp', 'media/i-live2.webp', 'media/i-matinik-cover.webp', 'media/i-live3.webp', 'media/i-karayib-cover.webp', 'media/i-live4.webp', 'media/i-karayib-story.webp', 'media/i-magnum-cover.webp', 'media/i-mentale-cover.webp', 'media/i-avedernier-cover.webp']},
+  {id: 'image', label: 'IMAGE', soft: ['Lightroom', 'Illustrator', 'Photoshop'], tag: 'Graphisme et photographie : ce que capte mon troisième œil.', hues: ['#5a3d2a', '#2a4f4a', '#6a5a3a', '#3a2a4a'], previews: ['media/i-live1.webp', 'media/p-port1.webp', 'media/i-magnum-cover.webp', 'media/p-rouge.webp', 'media/i-live2.webp', 'media/p-station.webp', 'media/i-mentale-cover.webp', 'media/p-rochers.webp', 'media/i-live3.webp', 'media/p-lumieres2.webp', 'media/i-eveil-cover.webp', 'media/p-angle.webp', 'media/i-live4.webp', 'media/p-fresque.webp', 'media/i-avedernier-cover.webp', 'media/p-ciel.webp', 'media/i-karayib-cover.webp', 'media/p-route.webp']},
 ];
 
 // Contenu d'exemple : remplacé plus tard par tes vrais projets (titre, année, rôle, média)
@@ -391,12 +391,37 @@ const ITEMS = {
     ['LIVE_02', '2022', 'Photo de scène', {img: 'media/i-live2.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
     ['LIVE_03', '2022', 'Photo de scène', {img: 'media/i-live3.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
     ['LIVE_04', '2022', 'Photo de scène', {img: 'media/i-live4.webp', w: 898, h: 1600, sect: 'photo', role: 'Photographie'}],
+    ['FORÊT_01', '2024', 'Paysage', {img: 'media/p-foret1.webp', w: 633, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['FORÊT_02', '2024', 'Paysage', {img: 'media/p-foret2.webp', w: 633, h: 1200, sect: 'photo', role: 'Photographie', cam: 'Lumix S5'}],
+    ['TOITS', '2023', 'Urbain', {img: 'media/p-toits.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
+    ['FRESQUE', '2023', 'Street art', {img: 'media/p-fresque.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
+    ['STATION', '2023', 'Nuit', {img: 'media/p-station.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
+    ['CIEL', '2024', 'Ciel', {img: 'media/p-ciel.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 11'}],
+    ['ROUGE', '2024', 'Architecture', {img: 'media/p-rouge.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['RUELLE_01', '2024', 'Architecture', {img: 'media/p-ruelle1.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['PORT_01', '2024', 'Voyage', {img: 'media/p-port1.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['RUELLE_02', '2024', 'Urbain', {img: 'media/p-ruelle2.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['MOTO', '2024', 'Urbain', {img: 'media/p-moto.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['ARCADES', '2024', 'Architecture', {img: 'media/p-arcades.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['ANGLE', '2024', 'Architecture', {img: 'media/p-angle.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['PORT_02', '2024', 'Voyage', {img: 'media/p-port2.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['PORT_03', '2024', 'Voyage', {img: 'media/p-port3.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 13'}],
+    ['ROUTE', '2025', 'Coucher de soleil', {img: 'media/p-route.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['ROCHERS', '2025', 'Coucher de soleil', {img: 'media/p-rochers.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['LUMIÈRES_01', '2025', 'Intérieur', {img: 'media/p-lumieres1.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['LUMIÈRES_02', '2025', 'Intérieur', {img: 'media/p-lumieres2.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['CHÂTEAU', '2026', 'Paysage', {img: 'media/p-chateau.webp', w: 675, h: 1200, sect: 'photo', role: 'Photographie'}],
+    ['RUE', '2026', 'Urbain', {img: 'media/p-rue.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['MAISONS', '2026', 'Urbain', {img: 'media/p-maisons.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['FALAISE', '2026', 'Paysage', {img: 'media/p-falaise.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
+    ['VOIE', '2026', 'Urbain', {img: 'media/p-voie.webp', w: 900, h: 1200, sect: 'photo', role: 'Photographie', cam: 'iPhone 16'}],
     ['MAGNUM', '2022', 'Pochette', {img: 'media/i-magnum-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
     ['MODI', '2023', 'Visuel', {img: 'media/i-modi.webp', w: 900, h: 1600, sect: 'graph', role: 'Graphisme'}],
     ['MATINIK', '2023', 'Pochette', {img: 'media/i-matinik-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
     ['KARAYIB', '2025', 'Pochette', {img: 'media/i-karayib-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
     ['KARAYIB', '2025', 'Visuel 9:16', {img: 'media/i-karayib-story.webp', w: 900, h: 1600, sect: 'graph', role: 'Graphisme'}],
     ['LA MENTALE', '2026', 'Pochette', {img: 'media/i-mentale-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
+    ['EVEIL', '', 'Pochette', {img: 'media/i-eveil-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
     ['AVE DERNIER', '', 'Pochette', {img: 'media/i-avedernier-cover.webp', w: 1600, h: 1600, sect: 'graph', role: 'Graphisme'}],
   ],
   // vrais projets (dossier Google Drive Portfolio/Projet), du plus ancien au plus récent : [titre, année, type, média]
@@ -1039,7 +1064,7 @@ function paintRing() {
     $('#dTitle').textContent = t + (m ? '' : ext(rg.d));
     $('#dMeta').textContent = (y ? `${y} · ` : '') + r + (m && m.dur ? ` · 0:${String(m.dur).padStart(2, '0')}` : '');
     $('#dRole').textContent = m ? (m.role || 'Réalisation · Montage · Motion design') : '';
-    $('#dCam').textContent = m && m.cam ? 'Filmé au ' + m.cam : '';
+    $('#dCam').textContent = m && m.cam ? (m.sect === 'photo' ? (/^i/i.test(m.cam) ? 'Photographié à l’' : 'Photographié au ') : 'Filmé au ') + m.cam : '';
     $('#dCount').textContent = `${f + 1} / ${rg.n}`;
     const det = $('#detail'); det.classList.remove('swap'); void det.offsetWidth; det.classList.add('swap');
   }
